@@ -4,26 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>トレーラープロジェクト | Trailer Project</title>
-<meta name="description" content="ローカルAIだけで制作から販売まで回しているプロジェクト。ゲーム素材・テクスチャ・サウンドなどのデジタルコンテンツを制作・販売しています。">
+<meta name="description" content="ローカルAIだけで制作から販売まで回しているプロジェクト。ゲーム開発者向けのテクスチャ・VFX・サウンド素材、LINEスタンプ、AIエージェント運用の記事などを制作・販売しています。">
 <link rel="icon" href="logo.jpg">
 <meta property="og:title" content="トレーラープロジェクト | Trailer Project">
 <meta property="og:description" content="ローカルAIだけで制作から販売まで回しているプロジェクト">
 <meta property="og:image" content="https://trailer-project.com/logo.jpg">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.8; }
-  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 48px; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 48px; }
   .logo { display: block; width: min(560px, 100%); height: auto; margin: 0 auto 32px; }
   h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: .04em; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .tagline { font-size: 1.1rem; font-weight: 600; margin: 0 0 24px; }
+  .tagline { font-size: 1.1rem; font-weight: 600; margin: 0 0 24px; text-align: center; }
+  h2 { font-size: 1.3rem; margin: 48px 0 16px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; letter-spacing: .03em; }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
   p { margin: 0 0 16px; }
-  nav { display: grid; gap: 12px; margin: 32px 0; }
-  nav a { display: block; padding: 16px 20px; border: 1px solid #8886; border-radius: 12px; text-decoration: none; color: inherit; }
-  nav a strong { display: block; font-size: 1.05rem; }
-  nav a span { font-size: .9rem; opacity: .75; }
-  nav a:hover { border-color: #888; }
-  footer { font-size: .85rem; opacity: .7; margin-top: 48px; }
+  ul { margin: 0 0 16px; padding-left: 1.4em; }
+  li { margin-bottom: 6px; }
+  .cards { display: grid; gap: 12px; margin: 24px 0; }
+  .cards a { display: block; padding: 16px 20px; border: 1px solid #8886; border-radius: 12px; text-decoration: none; color: inherit; background: #fffdfa; }
+  .cards a strong { display: block; font-size: 1.05rem; }
+  .cards a span { font-size: .92rem; opacity: .8; }
+  .cards a:hover { border-color: #888; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
 </style>
 </head>
 <body>
@@ -31,26 +35,64 @@
   <img class="logo" src="logo.jpg" alt="TRAILER PROJECT ロゴ" width="1284" height="700">
   <h1 class="sr-only">トレーラープロジェクト</h1>
   <p class="tagline">ローカルAIだけで制作から販売まで回しているプロジェクト</p>
-  <p>ゲーム素材・テクスチャ・サウンド・ループ動画などのデジタルコンテンツを、ローカルのAI生成環境で制作し、販売しています。</p>
 
-  <nav>
-    <a href="https://x.com/trailer_pro1104">
-      <strong>X（旧Twitter） @trailer_pro1104</strong>
-      <span>制作の記録・実測の数字・新作のお知らせ</span>
-    </a>
+  <h2>事業紹介</h2>
+  <p>トレーラープロジェクトは、デジタルコンテンツの制作と販売を行うプロジェクトです。企画、素材の生成、検品、商品ページの作成、出品までの一連の工程を、手元のパソコン上で動くローカルのAI生成環境だけで回しているのが特徴です。外部の生成サービスに制作を丸投げするのではなく、自分の機材と自分のワークフローで作り、自分の名前で売る——その実践の記録でもあります。</p>
+  <p>主力は、ゲーム開発者向けの素材パックです。日本の風景や建物を正確に再現したテクスチャ、ゲーム画面でそのまま使えるVFXスプライト、環境音のループ素材などを、実際にゲームへ組み込める形式（PBRマップ、Godot 4用マテリアル、スプライトシートなど）で整えて販売しています。「AIで生成した画像」そのものではなく、「開発現場でそのまま使える素材」として仕上げることを大切にしています。</p>
+  <p>素材以外にも、LINEスタンプの制作・販売や、AIエージェントを日常の制作業務に組み込む運用ノウハウをまとめた記事の販売など、デジタルコンテンツ全般に取り組んでいます。制作の過程で得た実測の数字や失敗事例は、Xとnoteで発信しています。</p>
+
+  <h2>主な取り扱い商品</h2>
+  <h3>ゲーム素材（テクスチャ）</h3>
+  <p>畳・木・石の床材をはじめ、壁材、路面と道路標識、看板やポスターのデカール、学校の内装、水回り、冬景色、田園風景など、「日本の風景」をテーマにしたシームレス・テクスチャのシリーズを制作しています。各素材にはPBRマップ（ベースカラー、ノーマル、ラフネスなど）と、Godot 4ですぐに使えるマテリアルを同梱しています。無料サンプル版も用意しています。</p>
+  <h3>ゲーム素材（VFX・エフェクト）</h3>
+  <p>斬撃と雷のアニメーションエフェクト（10デザイン×5色＋着色用モノクロ版）、魔法陣のループアニメーション（5形状×5色、16フレームのシームレスループ）など、2Dゲーム向けのスプライトシート素材を販売しています。</p>
+  <h3>サウンド素材</h3>
+  <p>日本の環境音をテーマにした60秒ループの音素材集（WAV 48kHz/24bit＋MP3）など、配信やゲームのBGMレイヤーとして使えるサウンド素材を扱っています。</p>
+  <h3>イラスト素材・その他</h3>
+  <p>実在の日本刀の構造を踏まえた「妖刀」をテーマにしたイラスト素材セット（4Kマスター、透過PNG、アイコン、設定テキスト付き）、プロフィールカードの自己紹介テンプレート（BOOTHで有料版・無料版を販売）など、テーマを持った素材セットも制作しています。</p>
+  <h3>LINEスタンプ</h3>
+  <p>オリジナルキャラクターによるLINEスタンプを制作し、LINEストアで販売しています。日常の会話で使いやすい定番のフレーズを中心に、キャラクターごとに作風を変えたシリーズを展開しています。</p>
+  <h3>記事（note）</h3>
+  <p>AIエージェントにファイルで仕事を覚えさせる運用など、ローカルAIとAIエージェントを使った制作・運用の実体験を記事として販売しています。再現手順の解説ではなく、実際の運用の型と、うまくいったこと・いかなかったことを数字と一緒に伝える内容です。</p>
+
+  <h2>制作方針</h2>
+  <ul>
+    <li><strong>ローカル制作</strong>：生成から検品、パッケージングまでを手元の機材で完結させます。</li>
+    <li><strong>AI生成の明示</strong>：AIを使って制作した商品・記事には、各販売プラットフォームのルールに従ってAI生成であることを明示します。</li>
+    <li><strong>使える形で届ける</strong>：解像度のバリエーション、ゲームエンジン用マテリアル、無料サンプルなど、購入した方がそのまま制作に使える形を整えます。</li>
+    <li><strong>ライセンスの確認</strong>：使用するモデルやツールの商用利用条件を確認したうえで制作しています。</li>
+  </ul>
+
+  <h2>販売先・発信</h2>
+  <div class="cards">
     <a href="https://trailer-project.itch.io/">
-      <strong>itch.io</strong>
-      <span>ゲーム開発者向け素材パックの販売</span>
+      <strong>itch.io（ゲーム素材の主力ストア）</strong>
+      <span>テクスチャ、VFX、サウンド、イラスト素材のパックを販売しています。代表作は畳・木・石の床テクスチャ50種「Japanese Floor Textures」、学校内装テクスチャ、魔法陣VFX、環境音ループ集など。無料サンプルもこちらから入手できます。</span>
     </a>
     <a href="https://trailer-project.booth.pm/">
-      <strong>BOOTH</strong>
-      <span>素材・ループ動画などの販売</span>
+      <strong>BOOTH（国内向けストア）</strong>
+      <span>「日本の床テクスチャ集」をはじめ、プロフィールカードの自己紹介テンプレート（有料版・無料版）などを販売しています。特定商取引法に基づく表記はBOOTHのショップページに掲載しています。</span>
+    </a>
+    <a href="https://store.line.me/stickershop/author/6590694/ja">
+      <strong>LINEストア（LINEスタンプ）</strong>
+      <span>オリジナルキャラクターのLINEスタンプを販売しています。作者ページから全シリーズを確認できます。</span>
     </a>
     <a href="https://note.com/trailer_project">
-      <strong>note</strong>
-      <span>AIエージェント運用の知見・記事</span>
+      <strong>note（記事）</strong>
+      <span>AIエージェント運用の実体験をまとめた有料記事を販売しています。第1弾は「AIエージェントにファイルで仕事を覚えさせる運用」です。</span>
     </a>
-  </nav>
+    <a href="https://x.com/trailer_pro1104">
+      <strong>X（旧Twitter） @trailer_pro1104</strong>
+      <span>新作のお知らせと、ローカルAI制作の実測の数字・失敗事例などの知見を発信しています。お問い合わせはXのダイレクトメッセージ、または各ストアのメッセージ機能からお願いします。</span>
+    </a>
+  </div>
+
+  <h2>運営者情報</h2>
+  <p>運営：トレーラープロジェクト（Trailer Project）<br>
+  お問い合わせ：X（@trailer_pro1104）のダイレクトメッセージ、または各販売ストアのメッセージ機能よりご連絡ください。商品の販売条件・返品等については、各ストアの商品ページおよび特定商取引法に基づく表記をご確認ください。</p>
+
+  <h2>プライバシーポリシー</h2>
+  <p>当サイトでは、お問い合わせフォーム等による個人情報の収集は行っていません。当サイトでは、広告配信やアクセス解析のために、第三者配信事業者がCookieを使用する場合があります。Cookieはブラウザの設定から無効にできます。当サイトからリンクしている外部サイト（itch.io、BOOTH、LINEストア、note、Xなど）における個人情報の取り扱いについては、各サイトのプライバシーポリシーをご確認ください。</p>
 
   <footer>
     <p>© Trailer Project（トレーラープロジェクト）</p>
