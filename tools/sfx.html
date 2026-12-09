@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レトロ効果音ジェネレーター | トレーラープロジェクト</title>
+<meta name="description" content="ジャンプ・コイン・レーザー・爆発などの8bit風効果音をブラウザで生成してWAVで保存できる無料ツール。ゲーム制作や動画編集の仮音・本番音に。外部送信なしで動きます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  button { padding: 8px 16px; border: 1px solid #b09b6d; border-radius: 8px; background: #fffdfa; cursor: pointer; font-size: .95rem; }
+  button:hover { background: #f3ead8; }
+  button.main { background: #c9a86a; color: #fff; border-color: #b09b6d; font-weight: 600; }
+  .sliders { display: grid; gap: 10px; margin: 20px 0; max-width: 520px; }
+  .sliders label { display: flex; justify-content: space-between; gap: 12px; font-size: .93rem; align-items: center; }
+  .sliders input[type=range] { flex: 1; }
+  .sliders select { padding: 4px 6px; }
+  .actions { display: flex; gap: 12px; margin: 20px 0; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a></p>
+  <h1>レトロ効果音ジェネレーター</h1>
+  <p>ジャンプ、コイン、レーザー、爆発といった、レトロゲーム風の効果音をブラウザで生成できる無料ツールです。プリセットを選んで鳴らし、波形や音程をスライダーで調整して、気に入った音をWAVファイルで保存できます。ゲーム制作の仮音としてはもちろん、そのまま本番の効果音にも使えます。</p>
+
+  <div class="presets" id="presets"></div>
+
+  <div class="sliders">
+    <label>波形
+      <select id="type">
+        <option value="square">矩形波（ファミコン風）</option>
+        <option value="sawtooth">のこぎり波</option>
+        <option value="sine">サイン波</option>
+        <option value="triangle">三角波</option>
+        <option value="noise">ノイズ（爆発・打撃）</option>
+      </select>
+    </label>
+    <label>開始の音程 <input type="range" id="f0" min="40" max="2400" value="880"><span id="f0Val">880Hz</span></label>
+    <label>終了の音程 <input type="range" id="f1" min="40" max="2400" value="1320"><span id="f1Val">1320Hz</span></label>
+    <label>長さ <input type="range" id="dur" min="0.05" max="1.2" step="0.01" value="0.18"><span id="durVal">0.18秒</span></label>
+    <label>音量 <input type="range" id="vol" min="0.05" max="1" step="0.05" value="0.5"><span id="volVal">50%</span></label>
+  </div>
+
+  <div class="actions">
+    <button class="main" id="playBtn" type="button">▶ 鳴らす</button>
+    <button id="dlBtn" type="button">WAVで保存</button>
+    <button id="randBtn" type="button">ランダム生成</button>
+  </div>
+  <p class="note">生成はすべてあなたのブラウザの中で行われ、外部に送信されることはありません。保存した音は、ご自身の作品に自由にお使いいただけます。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>上のプリセット（コイン、ジャンプ、レーザー、爆発、パワーアップ、決定音）から近い音を選びます。</li>
+    <li>「鳴らす」で試聴し、音程の上がり下がり（開始→終了）、長さ、波形をスライダーで調整します。音程が上がると「取得・上昇」、下がると「落下・発射」の印象になります。</li>
+    <li>気に入ったら「WAVで保存」でダウンロードします（44.1kHz / 16bit のWAV形式です）。</li>
+    <li>アイデアに困ったら「ランダム生成」で偶然の音をどうぞ。</li>
+  </ol>
+
+  <h2>想定用途</h2>
+  <ul>
+    <li>2Dゲーム・ブラウザゲームの効果音（決定音、ジャンプ、攻撃、アイテム取得など）</li>
+    <li>動画編集や配信での短いアクセント音</li>
+    <li>ゲームジャムやプロトタイプ制作での仮音の用意</li>
+  </ul>
+  <p>当プロジェクトでは、itch.io で日本の環境音ループ集などのサウンド素材も販売しています。環境音と効果音を組み合わせると、ゲームの音まわりがぐっと整います。</p>
+  <p><a href="https://trailer-project.itch.io/">itch.io の素材一覧を見る</a></p>
+
+  <footer>
+    <p>© Trailer Project（トレーラープロジェクト）</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var actx = null;
+  var presets = {
+    'コイン':      { type:'square',   f0: 990, f1: 1320, dur: 0.18, vol: 0.5 },
+    'ジャンプ':    { type:'square',   f0: 300, f1: 900,  dur: 0.22, vol: 0.5 },
+    'レーザー':    { type:'sawtooth', f0: 1600,f1: 200,  dur: 0.20, vol: 0.45 },
+    '爆発':        { type:'noise',    f0: 400, f1: 60,   dur: 0.55, vol: 0.8 },
+    'パワーアップ':{ type:'triangle', f0: 440, f1: 1760, dur: 0.35, vol: 0.55 },
+    '決定音':      { type:'square',   f0: 660, f1: 660,  dur: 0.09, vol: 0.45 },
+    'ダメージ':    { type:'noise',    f0: 900, f1: 150,  dur: 0.18, vol: 0.6 }
+  };
+  var presetsEl = $('presets');
+  Object.keys(presets).forEach(function(name){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = name;
+    b.addEventListener('click', function(){ apply(presets[name]); play(); });
+    presetsEl.appendChild(b);
+  });
+  function params(){
+    return {
+      type: $('type').value,
+      f0: parseFloat($('f0').value), f1: parseFloat($('f1').value),
+      dur: parseFloat($('dur').value), vol: parseFloat($('vol').value)
+    };
+  }
+  function apply(p){
+    $('type').value = p.type;
+    $('f0').value = p.f0; $('f1').value = p.f1;
+    $('dur').value = p.dur; $('vol').value = p.vol;
+    syncLabels();
+  }
+  function syncLabels(){
+    $('f0Val').textContent = $('f0').value + 'Hz';
+    $('f1Val').textContent = $('f1').value + 'Hz';
+    $('durVal').textContent = parseFloat($('dur').value).toFixed(2) + '秒';
+    $('volVal').textContent = Math.round(parseFloat($('vol').value)*100) + '%';
+  }
+  ['f0','f1','dur','vol'].forEach(function(id){ $(id).addEventListener('input', syncLabels); });
+  syncLabels();
+
+  function build(ctx, dest, p){
+    var t = ctx.currentTime;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(p.vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + p.dur);
+    gain.connect(dest);
+    if(p.type === 'noise'){
+      var len = Math.max(1, Math.floor(ctx.sampleRate * p.dur));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var filter = ctx.createBiquadFilter(); filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(p.f0*3, t);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, p.f1*2), t + p.dur);
+      src.connect(filter); filter.connect(gain);
+      src.start(t); src.stop(t + p.dur);
+    } else {
+      var osc = ctx.createOscillator();
+      osc.type = p.type;
+      osc.frequency.setValueAtTime(p.f0, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.f1), t + p.dur);
+      osc.connect(gain);
+      osc.start(t); osc.stop(t + p.dur);
+    }
+  }
+  function play(){
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    build(actx, actx.destination, params());
+  }
+  $('playBtn').addEventListener('click', play);
+  $('randBtn').addEventListener('click', function(){
+    var types = ['square','sawtooth','sine','triangle','noise'];
+    apply({
+      type: types[Math.floor(Math.random()*types.length)],
+      f0: 100 + Math.floor(Math.random()*1500),
+      f1: 60 + Math.floor(Math.random()*1800),
+      dur: Math.round((0.08 + Math.random()*0.5)*100)/100,
+      vol: 0.5
+    });
+    play();
+  });
+  function encodeWav(buffer){
+    var ch = buffer.getChannelData(0), sr = buffer.sampleRate, n = ch.length;
+    var out = new DataView(new ArrayBuffer(44 + n*2));
+    function ws(off, s){ for(var i=0;i<s.length;i++) out.setUint8(off+i, s.charCodeAt(i)); }
+    ws(0,'RIFF'); out.setUint32(4, 36 + n*2, true); ws(8,'WAVEfmt ');
+    out.setUint32(16,16,true); out.setUint16(20,1,true); out.setUint16(22,1,true);
+    out.setUint32(24,sr,true); out.setUint32(28,sr*2,true); out.setUint16(32,2,true); out.setUint16(34,16,true);
+    ws(36,'data'); out.setUint32(40, n*2, true);
+    for(var i=0;i<n;i++){
+      var v = Math.max(-1, Math.min(1, ch[i]));
+      out.setInt16(44 + i*2, v*0x7FFF, true);
+    }
+    return new Blob([out.buffer], { type: 'audio/wav' });
+  }
+  $('dlBtn').addEventListener('click', function(){
+    var p = params();
+    var off = new OfflineAudioContext(1, Math.ceil(44100 * p.dur) + 4410, 44100);
+    build(off, off.destination, p);
+    off.startRendering().then(function(buf){
+      var a = document.createElement('a');
+      a.download = 'retro_sfx.wav';
+      a.href = URL.createObjectURL(encodeWav(buf));
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    });
+  });
+})();
+</script>
+</body>
+</html>

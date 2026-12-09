@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シームレス・タイリング確認ツール | トレーラープロジェクト</title>
+<meta name="description" content="テクスチャ画像がシームレスに繰り返せるかを、3×3タイリングとオフセット表示で確認できる無料ブラウザツール。画像は外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/24px 24px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a></p>
+  <h1>シームレス・タイリング確認ツール</h1>
+  <p>テクスチャ画像が「継ぎ目なく繰り返せるか」をその場で確認できる、無料のブラウザツールです。ゲームの床・壁・地面などのタイリング素材を作るとき、書き出してエンジンに入れる前に、継ぎ目のズレや模様の偏りを目で確かめられます。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに画像をドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（PNG / JPG / WebP）</p>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <div class="controls">
+    <label>表示モード
+      <select id="mode">
+        <option value="tile">3×3 タイリング</option>
+        <option value="offset">オフセット（継ぎ目を中央へ）</option>
+      </select>
+    </label>
+    <label>1タイルの表示サイズ
+      <input type="range" id="size" min="80" max="320" value="180"> <span id="sizeVal">180px</span>
+    </label>
+  </div>
+
+  <canvas id="cv" width="540" height="540"></canvas>
+  <p class="note">画像が選ばれていない間は、見本としてチェック柄を表示しています。読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>確認したいテクスチャ画像をドロップ（またはクリックして選択）します。</li>
+    <li>「3×3 タイリング」で全体の繰り返し具合を見ます。格子状の線や模様の偏りが見えたら、継ぎ目が目立っているサインです。</li>
+    <li>「オフセット」に切り替えると、画像を半分ずらして継ぎ目が中央に来る表示になります。上下・左右の端同士が自然につながるかを、ここで詳しく確認できます。</li>
+    <li>スライダーでタイルの大きさを変えると、実際のゲーム画面に近い縮尺でも確認できます。</li>
+  </ol>
+
+  <h2>想定用途</h2>
+  <ul>
+    <li>ゲーム開発で自作・購入したテクスチャ素材の継ぎ目チェック</li>
+    <li>AI生成テクスチャの「シームレス」と言えるかの検品</li>
+    <li>壁紙・パターン素材を作るときの繰り返し確認</li>
+  </ul>
+  <p>当プロジェクトでは、itch.io と BOOTH で「日本の風景」をテーマにしたシームレステクスチャ集（畳・木・石の床、壁、路面、学校内装など、PBRマップと Godot 4 用マテリアル付き）を販売しています。出品前の検品でも、このツールと同じ考え方でタイリング確認を行っています。無料サンプルも用意していますので、確認の練習にもお使いください。</p>
+  <p><a href="https://trailer-project.itch.io/">itch.io の素材一覧を見る</a> ／ <a href="https://trailer-project.booth.pm/">BOOTH のショップを見る</a></p>
+
+  <footer>
+    <p>© Trailer Project（トレーラープロジェクト）</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var drop = document.getElementById('drop'), file = document.getElementById('file');
+  var modeEl = document.getElementById('mode'), sizeEl = document.getElementById('size'), sizeVal = document.getElementById('sizeVal');
+  var img = null;
+
+  function drawSample(){
+    var s = parseInt(sizeEl.value,10);
+    cv.width = s*3; cv.height = s*3;
+    for(var y=0;y<3;y++)for(var x=0;x<3;x++){
+      ctx.fillStyle = (x+y)%2 ? '#c9a86a' : '#8a6d3b';
+      ctx.fillRect(x*s, y*s, s, s);
+      ctx.fillStyle = '#fff8';
+      ctx.beginPath(); ctx.arc(x*s+s/2, y*s+s/2, s/4, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  function draw(){
+    if(!img){ drawSample(); return; }
+    var s = parseInt(sizeEl.value,10);
+    if(modeEl.value === 'tile'){
+      cv.width = s*3; cv.height = s*3;
+      var pat = ctx.createPattern(img, 'repeat');
+      ctx.save();
+      ctx.scale(s/img.width, s/img.height);
+      ctx.fillStyle = pat;
+      ctx.fillRect(0,0,img.width*3,img.height*3);
+      ctx.restore();
+    } else {
+      cv.width = s*2; cv.height = s*2;
+      var off = document.createElement('canvas');
+      off.width = img.width; off.height = img.height;
+      var octx = off.getContext('2d');
+      var hw = img.width/2, hh = img.height/2;
+      octx.drawImage(img, hw, hh, hw, hh, 0, 0, hw, hh);
+      octx.drawImage(img, 0, hh, hw, hh, hw, 0, hw, hh);
+      octx.drawImage(img, hw, 0, hw, hh, 0, hh, hw, hh);
+      octx.drawImage(img, 0, 0, hw, hh, hw, hh, hw, hh);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, 0, 0, s*2, s*2);
+      ctx.strokeStyle = '#c0392b88';
+      ctx.beginPath();
+      ctx.moveTo(s,0); ctx.lineTo(s,s*2);
+      ctx.moveTo(0,s); ctx.lineTo(s*2,s);
+      ctx.stroke();
+    }
+  }
+  drop.addEventListener('click', function(){ file.click(); });
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+  drop.addEventListener('drop', function(e){
+    e.preventDefault(); drop.classList.remove('over');
+    if(e.dataTransfer.files.length) load(e.dataTransfer.files[0]);
+  });
+  file.addEventListener('change', function(){ if(file.files.length) load(file.files[0]); });
+  function load(f){
+    var url = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function(){ img = im; draw(); };
+    im.src = url;
+  }
+  modeEl.addEventListener('change', draw);
+  sizeEl.addEventListener('input', function(){ sizeVal.textContent = sizeEl.value + 'px'; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

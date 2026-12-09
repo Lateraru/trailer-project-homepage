@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スプライトシート分割・再生ツール | トレーラープロジェクト</title>
+<meta name="description" content="スプライトシート画像をコマ数指定で分割し、アニメーション再生で動きを確認したり、個別コマをPNGで書き出したりできる無料ブラウザツール。画像は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 64px; padding: 4px 6px; }
+  button { padding: 8px 18px; border: 1px solid #b09b6d; border-radius: 8px; background: #fffdfa; cursor: pointer; font-size: .95rem; }
+  button:hover { background: #f3ead8; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/24px 24px; }
+  #frames { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  #frames figure { margin: 0; text-align: center; }
+  #frames canvas { max-width: 96px; }
+  #frames figcaption { font-size: .78rem; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a></p>
+  <h1>スプライトシート分割・再生ツール</h1>
+  <p>スプライトシート（アニメーションのコマを格子状に並べた画像）を、列数と行数を指定してコマに分割し、その場でアニメーション再生して動きを確認できる無料のブラウザツールです。個別のコマをPNG画像として書き出すこともできます。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここにスプライトシート画像をドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（PNG / JPG / WebP）</p>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <div class="controls">
+    <label>列数 <input type="number" id="cols" value="4" min="1" max="64"></label>
+    <label>行数 <input type="number" id="rows" value="1" min="1" max="64"></label>
+    <label>再生速度 <input type="range" id="fps" min="1" max="30" value="8"> <span id="fpsVal">8 fps</span></label>
+    <button id="playBtn" type="button">▶ 再生</button>
+  </div>
+
+  <canvas id="cv" width="256" height="256"></canvas>
+  <p class="note" id="info">画像を選ぶと、ここにプレビューとコマ一覧が表示されます。読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。</p>
+  <div id="frames"></div>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>スプライトシート画像をドロップ（またはクリックして選択）します。</li>
+    <li>シートの並びに合わせて「列数」と「行数」を入力します。コマの大きさは画像サイズから自動で計算されます。</li>
+    <li>「再生」を押すと、左上から右へ、上段から下段への順でアニメーション再生します。速度はスライダーで調整できます。</li>
+    <li>下のコマ一覧で各コマを確認でき、コマをクリックするとそのコマだけをPNGでダウンロードできます。</li>
+  </ol>
+
+  <h2>想定用途</h2>
+  <ul>
+    <li>購入・自作したスプライト素材の動きの確認（ゲームエンジンに入れる前の検品）</li>
+    <li>VFXエフェクト素材のループのつながりチェック</li>
+    <li>シートから必要なコマだけを取り出す作業</li>
+  </ul>
+  <p>当プロジェクトでは、itch.io で斬撃・雷のアニメーションエフェクトや、魔法陣のシームレスループアニメーションなど、スプライトシート形式のVFX素材を販売しています。このツールは、そうした素材を買った方が「まず動きを見たい」ときにも使えるよう公開しています。</p>
+  <p><a href="https://trailer-project.itch.io/">itch.io の素材一覧を見る</a></p>
+
+  <footer>
+    <p>© Trailer Project（トレーラープロジェクト）</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var drop = document.getElementById('drop'), file = document.getElementById('file');
+  var colsEl = document.getElementById('cols'), rowsEl = document.getElementById('rows');
+  var fpsEl = document.getElementById('fps'), fpsVal = document.getElementById('fpsVal');
+  var playBtn = document.getElementById('playBtn'), info = document.getElementById('info');
+  var framesEl = document.getElementById('frames');
+  var img = null, playing = false, frame = 0, timer = null;
+
+  function frameSize(){
+    var c = Math.max(1, parseInt(colsEl.value,10)||1), r = Math.max(1, parseInt(rowsEl.value,10)||1);
+    return { cols: c, rows: r, w: Math.floor(img.width/c), h: Math.floor(img.height/r), total: c*r };
+  }
+  function drawFrame(i){
+    if(!img) return;
+    var f = frameSize();
+    var sx = (i % f.cols) * f.w, sy = Math.floor(i / f.cols) * f.h;
+    var scale = Math.min(256/f.w, 256/f.h, 4);
+    scale = Math.max(scale, 0.05);
+    cv.width = Math.round(f.w*scale); cv.height = Math.round(f.h*scale);
+    ctx.imageSmoothingEnabled = scale < 1;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.drawImage(img, sx, sy, f.w, f.h, 0, 0, cv.width, cv.height);
+  }
+  function buildFrames(){
+    framesEl.innerHTML = '';
+    if(!img) return;
+    var f = frameSize();
+    info.textContent = '画像 ' + img.width + '×' + img.height + 'px / 1コマ ' + f.w + '×' + f.h + 'px / 全 ' + f.total + ' コマ（コマをクリックするとPNGで保存できます）';
+    for(var i=0;i<f.total;i++){
+      (function(i){
+        var fig = document.createElement('figure');
+        var c = document.createElement('canvas');
+        c.width = f.w; c.height = f.h;
+        var cx = (i % f.cols) * f.w, cy = Math.floor(i / f.cols) * f.h;
+        c.getContext('2d').drawImage(img, cx, cy, f.w, f.h, 0, 0, f.w, f.h);
+        c.title = 'コマ ' + (i+1) + ' をダウンロード';
+        c.style.cursor = 'pointer';
+        c.addEventListener('click', function(){
+          var a = document.createElement('a');
+          a.download = 'frame_' + String(i+1).padStart(2,'0') + '.png';
+          a.href = c.toDataURL('image/png');
+          a.click();
+        });
+        var cap = document.createElement('figcaption');
+        cap.textContent = 'コマ ' + (i+1);
+        fig.appendChild(c); fig.appendChild(cap);
+        framesEl.appendChild(fig);
+      })(i);
+    }
+  }
+  function stop(){
+    playing = false;
+    playBtn.textContent = '▶ 再生';
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+  function play(){
+    if(!img) return;
+    var f = frameSize();
+    playing = true;
+    playBtn.textContent = '⏸ 停止';
+    timer = setInterval(function(){
+      frame = (frame + 1) % f.total;
+      drawFrame(frame);
+    }, 1000 / (parseInt(fpsEl.value,10)||8));
+  }
+  playBtn.addEventListener('click', function(){ playing ? stop() : play(); });
+  fpsEl.addEventListener('input', function(){
+    fpsVal.textContent = fpsEl.value + ' fps';
+    if(playing){ stop(); play(); }
+  });
+  [colsEl, rowsEl].forEach(function(el){
+    el.addEventListener('change', function(){ stop(); frame = 0; drawFrame(0); buildFrames(); });
+  });
+  drop.addEventListener('click', function(){ file.click(); });
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+  drop.addEventListener('drop', function(e){
+    e.preventDefault(); drop.classList.remove('over');
+    if(e.dataTransfer.files.length) load(e.dataTransfer.files[0]);
+  });
+  file.addEventListener('change', function(){ if(file.files.length) load(file.files[0]); });
+  function load(f){
+    var url = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function(){ img = im; stop(); frame = 0; drawFrame(0); buildFrames(); };
+    im.src = url;
+  }
+})();
+</script>
+</body>
+</html>
