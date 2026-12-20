@@ -37,9 +37,11 @@
   #nextMark.on { opacity:1; }
   @keyframes blink { 0%,100%{transform:translateY(0)} 50%{transform:translateY(3px)} }
   /* 選択肢 */
-  #choices { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; align-items:center; gap:14px; background:rgba(3,5,12,.55); padding:0 28px; }
+  #choices { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; justify-content:safe center; align-items:center; gap:14px; background:rgba(3,5,12,.55); padding:64px 28px 24px; z-index:4; overflow-y:auto; }
   #choices.on { display:flex; }
-  .choiceBtn { width:100%; max-width:420px; padding:15px 18px; background:rgba(16,24,48,.92); border:1px solid #5a76b8; color:#eaf0ff;
+  #choices.many { gap:10px; }
+  #choices.many .choiceBtn { padding:11px 14px; font-size:15px; }
+  .choiceBtn { flex:none; width:100%; max-width:420px; padding:15px 18px; background:rgba(16,24,48,.92); border:1px solid #5a76b8; color:#eaf0ff;
     font-family:inherit; font-size:16px; letter-spacing:.06em; cursor:pointer; border-radius:4px; }
   .choiceBtn:active { background:rgba(46,66,120,.95); }
   .choiceBtn .newMark { color:#ffd97a; font-size:12px; margin-right:8px; }
@@ -324,6 +326,7 @@ function applyFx(fx) {
 function go(id) { nodeId = id; lineIdx = 0; showNode(); }
 function showChoices(opts) {
   var box = el('choices'); box.innerHTML = '';
+  box.classList.toggle('many', opts.length >= 5);
   opts.forEach(function (o) {
     var b = document.createElement('button');
     b.className = 'choiceBtn';
