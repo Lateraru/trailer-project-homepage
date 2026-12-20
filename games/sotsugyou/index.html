@@ -50,8 +50,9 @@
   .tbtn { background:rgba(10,16,34,.75); border:1px solid rgba(120,150,220,.5); color:#dbe7ff; font-size:12px;
     padding:7px 12px; border-radius:20px; cursor:pointer; font-family:inherit; letter-spacing:.08em; }
   /* タイトル */
-  #title { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:18px;
-    background:linear-gradient(180deg,#0a1128 0%,#1a2a55 55%,#0a0e20 100%); z-index:8; text-align:center; padding:0 24px; }
+  #title { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; justify-content:safe center; align-items:center; gap:18px;
+    background:linear-gradient(180deg,#0a1128 0%,#1a2a55 55%,#0a0e20 100%); z-index:8; text-align:center; padding:24px; overflow-y:auto; }
+  #title > * { flex:none; }
   #title h1 { font-size:30px; letter-spacing:.28em; font-weight:normal; text-shadow:0 2px 14px rgba(80,120,255,.45); }
   #title .sub { font-size:13px; color:#a9bedd; letter-spacing:.18em; line-height:2; }
   .bigBtn { width:100%; max-width:320px; padding:15px; background:rgba(20,32,66,.9); border:1px solid #6d8bd0; color:#eef3ff;
@@ -59,7 +60,7 @@
   .bigBtn:active { background:rgba(52,74,132,.95); }
   #endCount { font-size:12px; color:#8fa5cc; letter-spacing:.15em; }
   /* 設定 */
-  #settings { position:absolute; inset:0; display:none; background:rgba(3,5,12,.9); z-index:9; padding:56px 28px; }
+  #settings { position:absolute; inset:0; display:none; background:rgba(3,5,12,.9); z-index:9; padding:56px 28px; overflow-y:auto; }
   #settings.on { display:block; }
   #settings h2 { font-size:16px; letter-spacing:.3em; margin-bottom:26px; font-weight:normal; }
   .setRow { margin-bottom:24px; }
@@ -74,7 +75,8 @@
   #card .cardCh { font-size:13px; letter-spacing:.4em; color:#8fa5cc; margin-bottom:14px; }
   #card .cardT { font-size:24px; letter-spacing:.3em; }
   /* エンディング画面 */
-  #endScreen { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; align-items:center; gap:16px; background:rgba(2,3,8,.94); z-index:7; text-align:center; padding:0 24px; }
+  #endScreen { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; justify-content:safe center; align-items:center; gap:16px; background:rgba(2,3,8,.94); z-index:7; text-align:center; padding:24px; overflow-y:auto; }
+  #endScreen > * { flex:none; }
   #endScreen.on { display:flex; }
   #endKind { font-size:12px; letter-spacing:.4em; color:#c9a86a; }
   #endName { font-size:24px; letter-spacing:.25em; }
