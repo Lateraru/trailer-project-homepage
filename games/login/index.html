@@ -11,21 +11,23 @@
   #app { position:relative; width:100%; height:100%; max-width:540px; margin:0 auto; overflow:hidden; }
   /* 背景（当面はシルエット調のグラデーション。後で生成画像に差し替える） */
   #bg { position:absolute; inset:0; transition:opacity 1.2s ease; }
-  .bg-chat-group { background:linear-gradient(180deg,#0b1226 0%,#16264d 45%,#1d3350 78%,#070b18 100%); }
-  .bg-chat-group-end { background:linear-gradient(180deg,#0b1226 0%,#16264d 45%,#1d3350 78%,#070b18 100%); }
-  .bg-chat-dm { background:linear-gradient(180deg,#101527 0%,#1b2440 52%,#0a0e1c 100%); }
-  .bg-chat-dm-end { background:linear-gradient(180deg,#101527 0%,#1b2440 52%,#0a0e1c 100%); }
-  .bg-voice-call { background:linear-gradient(180deg,#0d1a2e 0%,#173a4d 52%,#0a1220 100%); }
-  .bg-voice-call-end { background:linear-gradient(180deg,#0d1a2e 0%,#173a4d 52%,#0a1220 100%); }
-  .bg-memory-place { background:linear-gradient(180deg,#2a2135 0%,#4a3550 55%,#6b4a3f 85%,#191221 100%); }
-  .bg-memory-place-end { background:linear-gradient(180deg,#2a2135 0%,#4a3550 55%,#6b4a3f 85%,#191221 100%); }
-  .bg-chat-log { background:linear-gradient(180deg,#080d1d 0%,#101c3a 48%,#14263f 80%,#05070f 100%); }
-  .bg-chat-log-end { background:linear-gradient(180deg,#080d1d 0%,#101c3a 48%,#14263f 80%,#05070f 100%); }
+  .bg-chat-group { background:linear-gradient(180deg,#26335a 0%,#41598c 45%,#54729e 78%,#1c2946 100%); }
+  .bg-chat-group-end { background:linear-gradient(180deg,#26335a 0%,#41598c 45%,#54729e 78%,#1c2946 100%); }
+  .bg-chat-dm { background:linear-gradient(180deg,#2c3757 0%,#4a5f8c 52%,#1e2a47 100%); }
+  .bg-chat-dm-end { background:linear-gradient(180deg,#2c3757 0%,#4a5f8c 52%,#1e2a47 100%); }
+  .bg-voice-call { background:linear-gradient(180deg,#274863 0%,#386a85 52%,#1a3049 100%); }
+  .bg-voice-call-end { background:linear-gradient(180deg,#274863 0%,#386a85 52%,#1a3049 100%); }
+  .bg-memory-place { background:linear-gradient(180deg,#5c476b 0%,#836282 55%,#a1765f 85%,#372a44 100%); }
+  .bg-memory-place-end { background:linear-gradient(180deg,#5c476b 0%,#836282 55%,#a1765f 85%,#372a44 100%); }
+  .bg-chat-log { background:linear-gradient(180deg,#212e52 0%,#33497a 48%,#40608c 80%,#131e38 100%); }
+  .bg-chat-log-end { background:linear-gradient(180deg,#212e52 0%,#33497a 48%,#40608c 80%,#131e38 100%); }
   .bg-black { background:#000; }
   #bgSil { position:absolute; inset:0; opacity:.5; pointer-events:none; }
   #stage { position:absolute; left:0; right:0; bottom:0; height:60%; display:flex; align-items:flex-end; justify-content:center; gap:1%; pointer-events:none; z-index:1; }
   .slot { position:relative; flex:1 1 0; min-width:0; }
-  .slot img { position:absolute; left:0; right:0; bottom:0; width:100%; height:100%; object-fit:contain; object-position:bottom center; transition:filter .45s ease, opacity .45s ease; }
+  .slot::before { content:''; position:absolute; left:50%; top:44%; width:118%; padding-top:118%; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(206,226,255,.40) 0%, rgba(206,226,255,.16) 45%, rgba(206,226,255,0) 70%); }
+  .slot img { position:absolute; z-index:1; left:0; right:0; bottom:0; width:100%; height:100%; object-fit:contain; object-position:bottom center; transition:filter .45s ease, opacity .45s ease; }
   .slot .floor { position:absolute; bottom:-5px; left:13%; width:74%; height:14px; background:radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,0) 70%); }
   .slot.ghost img { opacity:.55; }
   /* 本文ウィンドウ */
@@ -55,7 +57,7 @@
     padding:7px 12px; border-radius:20px; cursor:pointer; font-family:inherit; letter-spacing:.08em; }
   /* タイトル */
   #title { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; justify-content:safe center; align-items:center; gap:18px;
-    background:linear-gradient(180deg,#0a1128 0%,#1a2a55 55%,#0a0e20 100%); z-index:8; text-align:center; padding:24px; overflow-y:auto; }
+    background:linear-gradient(180deg,#1b2a52 0%,#2f4a82 55%,#16223f 100%); z-index:8; text-align:center; padding:24px; overflow-y:auto; }
   #title > * { flex:none; }
   #title h1 { font-size:30px; letter-spacing:.28em; font-weight:normal; text-shadow:0 2px 14px rgba(80,120,255,.45); }
   #title .sub { font-size:13px; color:#a9bedd; letter-spacing:.18em; line-height:2; }
@@ -274,7 +276,7 @@ function renderStage(cast) {
     slot.style.height = Math.round(CHAR_H[key] * 100) + '%';
     var img = document.createElement('img');
     img.src = ASSETS['sil_' + key];
-    img.style.filter = 'brightness(0.8)'; img.style.transition = 'filter .35s ease';
+    img.style.filter = 'brightness(0.9) drop-shadow(0 0 9px rgba(186,212,255,.55))'; img.style.transition = 'filter .35s ease';
     slot.appendChild(img);
 
     st.appendChild(slot);
@@ -284,9 +286,9 @@ function renderStage(cast) {
 var FOCUS_COLORS = {};
 function stageFocus(spKey) {
   Object.keys(stageEls).forEach(function (k) {
-    stageEls[k].style.filter = !spKey ? 'brightness(0.8)'
+    stageEls[k].style.filter = !spKey ? 'brightness(0.9) drop-shadow(0 0 9px rgba(186,212,255,.55))'
       : (k === spKey ? 'brightness(1.5) drop-shadow(0 0 12px ' + (FOCUS_COLORS[k] || '#ffd97a') + ')'
-                     : 'brightness(0.38) saturate(0.55)');
+                     : 'brightness(0.5) saturate(0.6) drop-shadow(0 0 7px rgba(186,212,255,.45))');
   });
 }
 function applyBgAt(n) {
