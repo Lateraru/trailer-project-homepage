@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラウドネス測定ツール（LUFS） | トレーラープロジェクト</title>
+<meta name="description" content="音声ファイルのラウドネス（統合LUFS）をブラウザで測定できる無料ツール。YouTubeや配信の目安-14 LUFSとの差も表示。ファイルは外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .result { display: none; margin: 24px 0; padding: 20px 24px; border: 1px solid #8886; border-radius: 12px; background: #fffdfa; }
+  .big { font-size: 2rem; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 24px; margin-top: 8px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>ラウドネス測定ツール（LUFS）</h1>
+  <p>音声ファイルの「音の大きさ」を、配信や動画投稿で使われる国際的な指標<strong>LUFS（ラウドネス）</strong>で測定する無料ツールです。動画編集ソフトに入れる前に、書き出した音声が大きすぎないか・小さすぎないかを数値で確かめられます。</p>
+  <p>測定方法は放送・配信の標準規格（ITU-R BS.1770）に沿ったK特性フィルタ＋ゲーティング処理で、専門ソフトの「統合ラウドネス（Integrated）」に相当する値を出します。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに音声ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（WAV / MP3 / M4A / OGG など）</p>
+    <input type="file" id="file" accept="audio/*" hidden>
+  </div>
+
+  <div class="result" id="result">
+    <div>統合ラウドネス</div>
+    <div class="big"><span id="lufs">--</span> LUFS</div>
+    <div class="grid">
+      <div>サンプルピーク：<strong id="peak">--</strong> dBFS</div>
+      <div>目安 -14 LUFS（YouTube等）との差：<strong id="diff14">--</strong></div>
+      <div>目安 -16 LUFS（ポッドキャスト等）との差：<strong id="diff16">--</strong></div>
+      <div>長さ：<strong id="dur">--</strong></div>
+    </div>
+    <p class="note" id="advice" style="margin-top:12px"></p>
+  </div>
+  <p class="note" id="status"></p>
+
+  <h2>LUFSの目安</h2>
+  <ul>
+    <li><strong>-14 LUFS</strong>：YouTube、Spotifyなどの配信プラットフォームで広く使われる目安。これより大きい音声はプラットフォーム側で自動的に下げられます。</li>
+    <li><strong>-16 LUFS</strong>：ポッドキャスト（Apple Podcasts等）の目安。</li>
+    <li><strong>-23 LUFS</strong>：日本の地上波テレビ放送の基準。</li>
+  </ul>
+  <p>ピーク（瞬間最大音量）だけを揃えても、聴感上の大きさは揃いません。「声は小さいのにBGMだけ大きい」「動画ごとに音量がバラバラ」という悩みは、LUFSで測ると原因が見えます。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>測定したい音声ファイルをドロップ（またはクリックして選択）します。</li>
+    <li>数秒で統合ラウドネスが表示されます。長いファイルほど少し時間がかかります。</li>
+    <li>配信に使う場合は、-14 LUFS前後に収まるよう編集ソフト側で音量を調整してください。</li>
+  </ol>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます。ピーク値はサンプルピーク（トゥルーピークではありません）。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file');
+  var status=document.getElementById('status'), result=document.getElementById('result');
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+
+  function coeffs(fs){
+    // ITU-R BS.1770 K-weighting, coefficients for arbitrary sample rate
+    var K=Math.tan(Math.PI*1681.974450955533/fs), Vh=Math.pow(10,3.999843853973347/20), Vb=Math.pow(Vh,0.4996667741545416);
+    var d1=1+Vb*K+K*K;
+    var shelf={b:[(Vh+Vb*K+K*K)/d1, 2*(K*K-Vh)/d1, (Vh-Vb*K+K*K)/d1], a:[1, 2*(K*K-1)/d1, (1-Vb*K+K*K)/d1]};
+    var K2=Math.tan(Math.PI*38.13547087602444/fs), Q=0.5003270373238773, d2=1+K2/Q+K2*K2;
+    var hp={b:[1/d2,-2/d2,1/d2], a:[1, 2*(K2*K2-1)/d2, (1-K2/Q+K2*K2)/d2]};
+    return [shelf,hp];
+  }
+  function filter(x,f){
+    var y=new Float64Array(x.length), b=f.b, a=f.a, x1=0,x2=0,y1=0,y2=0;
+    for(var i=0;i<x.length;i++){var x0=x[i];var y0=b[0]*x0+b[1]*x1+b[2]*x2-a[1]*y1-a[2]*y2;y[i]=y0;x2=x1;x1=x0;y2=y1;y1=y0;}
+    return y;
+  }
+  function load(f){
+    status.textContent='読み込み中…';
+    result.style.display='none';
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    f.arrayBuffer().then(function(buf){return ac.decodeAudioData(buf);}).then(function(ab){
+      status.textContent='測定中…';
+      setTimeout(function(){measure(ab);},30);
+    }).catch(function(){status.textContent='このファイルは読み込めませんでした。対応形式の音声ファイルをお試しください。';});
+  }
+  function measure(ab){
+    var fs=ab.sampleRate, chs=Math.min(2,ab.numberOfChannels), cs=coeffs(fs);
+    var chans=[];
+    var peak=0;
+    for(var c=0;c<chs;c++){
+      var raw=ab.getChannelData(c);
+      for(var i=0;i<raw.length;i++){var av=Math.abs(raw[i]);if(av>peak)peak=av;}
+      var x=Float64Array.from(raw);
+      x=filter(x,cs[0]); x=filter(x,cs[1]);
+      chans.push(x);
+    }
+    var block=Math.floor(fs*0.4), hop=Math.floor(fs*0.1), n=chans[0].length;
+    var sums=[];
+    // prefix sums per channel for fast block mean squares
+    var pre=chans.map(function(x){var p=new Float64Array(x.length+1);for(var i=0;i<x.length;i++)p[i+1]=p[i]+x[i]*x[i];return p;});
+    for(var s=0;s+block<=n;s+=hop){
+      var ms=0;
+      for(var c=0;c<chs;c++){ms+=(pre[c][s+block]-pre[c][s])/block;}
+      sums.push(ms);
+    }
+    function loud(ms){return ms<=0?-Infinity:-0.691+10*Math.log10(ms);}
+    var abs=sums.filter(function(ms){return loud(ms)>-70;});
+    if(!abs.length){status.textContent='無音に近いため測定できませんでした。';return;}
+    var mean=abs.reduce(function(a,b){return a+b;},0)/abs.length;
+    var rel=loud(mean)-10;
+    var gated=abs.filter(function(ms){return loud(ms)>rel;});
+    var gmean=gated.reduce(function(a,b){return a+b;},0)/gated.length;
+    var lufs=loud(gmean);
+    document.getElementById('lufs').textContent=lufs.toFixed(1);
+    document.getElementById('peak').textContent=(peak>0?(20*Math.log10(peak)).toFixed(1):'-∞');
+    document.getElementById('diff14').textContent=(lufs-(-14)).toFixed(1)+' LU';
+    document.getElementById('diff16').textContent=(lufs-(-16)).toFixed(1)+' LU';
+    var d=ab.duration, m=Math.floor(d/60), sec=(d%60).toFixed(0);
+    document.getElementById('dur').textContent=m+'分'+('0'+sec).slice(-2)+'秒';
+    var adv='';
+    if(lufs>-13)adv='配信目安より大きめです。プラットフォーム側で自動的に音量を下げられる可能性が高いので、-14 LUFS前後への調整をおすすめします。';
+    else if(lufs<-17)adv='配信目安より小さめです。他の動画と並んだときに音が小さく感じられる可能性があります。';
+    else adv='配信目安の範囲内です。この音量感で問題ありません。';
+    document.getElementById('advice').textContent=adv;
+    result.style.display='block';
+    status.textContent='';
+  }
+})();
+</script>
+</body>
+</html>
