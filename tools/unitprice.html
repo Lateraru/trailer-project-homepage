@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単価計算機（グラム単価・個数単価の比較） | トレーラープロジェクト</title>
+<meta name="description" content="商品の価格と内容量から、100gあたり・1個あたりの単価を計算して比較できる無料ツール。買い物の「どっちがお得？」をその場で判定。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #fffdfa; }
+  th, td { border: 1px solid #8886; padding: 8px; font-size: .92rem; text-align: left; }
+  th { background: #f3ead8; }
+  input[type=number], input[type=text], select { width: 100%; padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; font-size: .95rem; background: #fff; }
+  input[type=number] { min-width: 70px; }
+  .best { background: #fdf3d8; font-weight: 700; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>単価計算機</h1>
+  <p>「大容量パックと通常サイズ、どっちがお得？」をその場で判定できる無料の計算機です。価格と内容量を入れるだけで、<strong>100gあたり・100mlあたり・1個あたりの単価</strong>をそろえて比較できます。いちばん単価の安い行は色付きで表示されます。</p>
+
+  <table id="tbl">
+    <thead>
+      <tr><th>商品名（任意）</th><th>価格（円）</th><th>内容量</th><th>単位</th><th>単価</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button id="add" type="button">＋ 商品を追加</button>
+  <p class="note" style="margin-top:12px">単位は「g（食品・日用品）」「ml（飲料・液体）」「個（卵・ティッシュ等の個数）」から選べます。単価は、g/mlなら100あたり、個なら1個あたりで表示します。違う単位どうしは比較対象になりません。</p>
+
+  <h2>単価で比べるときのコツ</h2>
+  <ul>
+    <li>単価が安い大容量品も、使い切れずに捨てると結局割高です。「単価」と「使い切れる量」の両方で判断するのがおすすめです。</li>
+    <li>「○%増量」は通常品と単価を比べると、本当にお得かどうかがすぐ分かります。</li>
+    <li>ポイント還元や割引がある場合は、支払う実質価格で入力すると正確に比べられます（実質価格の計算には<a href="tax.html">消費税・割引の実質価格計算</a>もどうぞ）。</li>
+  </ul>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>比べたい商品の価格と内容量を、それぞれの行に入力します。</li>
+    <li>単価が自動で計算され、いちばん安い行に色が付きます。</li>
+    <li>行が足りなければ「商品を追加」で増やせます（最大8件）。</li>
+  </ol>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで計算されます。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var rows=document.getElementById('rows');
+  function addRow(name,price,amt,unit){
+    if(rows.children.length>=8)return;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><input type="text" class="nm" placeholder="商品A"></td>'+
+      '<td><input type="number" class="pr" min="0" step="1" placeholder="398"></td>'+
+      '<td><input type="number" class="am" min="0" step="any" placeholder="500"></td>'+
+      '<td><select class="un"><option value="g">g</option><option value="ml">ml</option><option value="pc">個</option></select></td>'+
+      '<td class="up">—</td>';
+    if(name)tr.querySelector('.nm').value=name;
+    if(price)tr.querySelector('.pr').value=price;
+    if(amt)tr.querySelector('.am').value=amt;
+    if(unit)tr.querySelector('.un').value=unit;
+    tr.addEventListener('input',calc);
+    tr.addEventListener('change',calc);
+    rows.appendChild(tr);
+  }
+  function calc(){
+    var best={}, bestVal={};
+    var data=[];
+    Array.prototype.forEach.call(rows.children,function(tr){
+      var pr=parseFloat(tr.querySelector('.pr').value), am=parseFloat(tr.querySelector('.am').value), un=tr.querySelector('.un').value;
+      var up=null;
+      if(pr>0&&am>0){ up = un==='pc' ? pr/am : pr/am*100; }
+      data.push({tr:tr,un:un,up:up});
+      if(up!==null&&(bestVal[un]===undefined||up<bestVal[un])){bestVal[un]=up;best[un]=tr;}
+    });
+    data.forEach(function(d){
+      var cell=d.tr.querySelector('.up');
+      d.tr.classList.remove('best');
+      if(d.up===null){cell.textContent='—';return;}
+      cell.textContent=(d.un==='pc'?'1個あたり ':'100'+d.un+'あたり ')+d.up.toFixed(1)+'円';
+      if(best[d.un]===d.tr){d.tr.classList.add('best');cell.textContent+=' ★最安';}
+    });
+  }
+  addRow('',398,500,'g'); addRow('',598,750,'g'); addRow('','','','g');
+  document.getElementById('add').addEventListener('click',function(){addRow('','','','g');});
+  calc();
+})();
+</script>
+</body>
+</html>
