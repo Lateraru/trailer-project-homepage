@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像形式変換（PNG・JPG・WebP）一括変換 | トレーラープロジェクト</title>
+<meta name="description" content="PNG・JPG・WebPの画像形式をブラウザで一括変換できる無料ツール。複数ファイル対応、画質調整つき。画像は外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #8884; font-size: .92rem; flex-wrap: wrap; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>画像形式変換（一括）</h1>
+  <p>PNG・JPG・WebPの画像形式を相互に変換できる無料ツールです。複数の画像をまとめてドロップすれば、一括で変換してダウンロードできます。「PNGで作った素材を軽いWebPで納品したい」「JPG写真をPNGにそろえたい」といった場面にどうぞ。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに画像をドラッグ＆ドロップ（複数可）<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="controls">
+    <label>変換先の形式
+      <select id="fmt">
+        <option value="image/webp">WebP</option>
+        <option value="image/png">PNG</option>
+        <option value="image/jpeg">JPG</option>
+      </select>
+    </label>
+    <label>画質（JPG/WebP用） <input type="range" id="q" min="10" max="100" value="85"> <span id="qv">85</span>%</label>
+    <label>JPGの背景色 <input type="color" id="bg" value="#ffffff"></label>
+  </div>
+  <button id="go" type="button">変換する</button>
+  <div id="list" style="margin-top:16px"></div>
+
+  <h2>形式の選び方</h2>
+  <ul>
+    <li><strong>WebP</strong>：いちばん軽くなりやすい形式。Webサイトやブログの画像向き。透過も使えます。</li>
+    <li><strong>PNG</strong>：劣化なしで透過も使える形式。素材配布やスプライトなど、画質を保ちたいとき向き。容量は大きめです。</li>
+    <li><strong>JPG</strong>：写真向きの定番形式。透過は使えないため、透過画像をJPGにすると背景色で塗りつぶされます（上の背景色で指定できます）。</li>
+  </ul>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>変換したい画像をドロップ（複数選択可）します。</li>
+    <li>変換先の形式と画質を選んで「変換する」を押します。</li>
+    <li>変換後のファイルが一覧に出るので、個別にダウンロードしてください。</li>
+  </ol>
+  <p class="note">※ 読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。アニメーションGIFの動きは保持されません（1コマ目だけが変換されます）。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), files=[];
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');setFiles(e.dataTransfer.files);});
+  file.addEventListener('change',function(){setFiles(file.files);});
+  document.getElementById('q').addEventListener('input',function(){document.getElementById('qv').textContent=this.value;});
+  function setFiles(fl){files=Array.prototype.slice.call(fl);render();}
+  function render(){
+    var list=document.getElementById('list'); list.innerHTML='';
+    files.forEach(function(f){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<span></span><span class="st">待機中</span>';
+      d.firstChild.textContent=f.name+'（'+(f.size/1024).toFixed(0)+' KB）';
+      list.appendChild(d);
+    });
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    var fmt=document.getElementById('fmt').value, q=document.getElementById('q').value/100, bg=document.getElementById('bg').value;
+    var ext=fmt==='image/png'?'png':(fmt==='image/jpeg'?'jpg':'webp');
+    var items=document.querySelectorAll('#list .item');
+    files.forEach(function(f,i){
+      var st=items[i].querySelector('.st'); st.textContent='変換中…';
+      var url=URL.createObjectURL(f), img=new Image();
+      img.onload=function(){
+        var cv=document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+        var ctx=cv.getContext('2d');
+        if(fmt==='image/jpeg'){ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);}
+        ctx.drawImage(img,0,0);
+        cv.toBlob(function(blob){
+          var a=document.createElement('a');
+          a.href=URL.createObjectURL(blob);
+          a.download=f.name.replace(/\.[^.]+$/,'')+'.'+ext;
+          a.textContent='ダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+          st.innerHTML=''; st.appendChild(a);
+          URL.revokeObjectURL(url);
+        },fmt,q);
+      };
+      img.onerror=function(){st.textContent='読み込めませんでした';};
+      img.src=url;
+    });
+  });
+})();
+</script>
+</body>
+</html>
