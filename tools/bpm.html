@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPM測定＆波形画像化ツール | トレーラープロジェクト</title>
+<meta name="description" content="音声ファイルのテンポ（BPM）を推定し、波形を画像として保存できる無料ツール。楽曲の解析や動画編集の目安に。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .big { font-size: 2rem; font-weight: 700; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: #fffdfa; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>BPM測定＆波形画像化</h1>
+  <p>音声ファイルのテンポ（BPM）を自動で推定し、あわせて波形を画像として保存できる無料ツールです。「この曲のBPMを知りたい」「波形の画像を資料やサムネイルに使いたい」ときにどうぞ。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに音声ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file" accept="audio/*" hidden>
+  </div>
+
+  <p id="result" style="margin-top:16px"></p>
+  <div><canvas id="wave" width="1000" height="220"></canvas></div>
+  <p id="dl" style="margin-top:12px"></p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>音声ファイルをドロップすると、自動でBPMの推定と波形の描画が始まります。</li>
+    <li>BPMは目安です。曲によっては半分（ハーフ）や2倍（ダブル）で推定されることがあります。その場合は表示される候補も参考にしてください。</li>
+    <li>波形画像は「ダウンロード」からPNGで保存できます。</li>
+  </ol>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます。BPM推定はビートの繰り返し周期から求める簡易方式のため、拍の弱い曲・変拍子・環境音などでは大きく外れることがあります。解析には曲の冒頭から最大90秒を使います。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file');
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    var fname=f.name.replace(/\.[^.]+$/,'');
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    document.getElementById('result').textContent='解析中…';
+    f.arrayBuffer().then(function(b){return ac.decodeAudioData(b);}).then(function(ab){
+      drawWave(ab);
+      var bpm=estimate(ab);
+      var r=document.getElementById('result');
+      if(bpm){
+        r.innerHTML='推定テンポ：<span class="big">'+bpm.main+' BPM</span>（候補：'+bpm.alt.join(' / ')+'）／長さ '+ab.duration.toFixed(1)+'秒';
+      }else{
+        r.textContent='テンポを推定できませんでした（拍の弱い音声の可能性があります）。長さ '+ab.duration.toFixed(1)+'秒';
+      }
+      var cv=document.getElementById('wave');
+      cv.toBlob(function(blob){
+        var dl=document.getElementById('dl'); dl.innerHTML='';
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname+'_waveform.png'; a.textContent='波形画像をダウンロード';
+        dl.appendChild(a);
+      },'image/png');
+    }).catch(function(){document.getElementById('result').textContent='このファイルは読み込めませんでした。';});
+  }
+  function drawWave(ab){
+    var cv=document.getElementById('wave'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+    var d=ab.getChannelData(0), step=Math.floor(d.length/W);
+    ctx.fillStyle='#fffdfa'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#c9a86a'; ctx.beginPath();
+    for(var x=0;x<W;x++){
+      var min=1, max=-1;
+      for(var i=x*step;i<(x+1)*step;i+=Math.max(1,Math.floor(step/50))){
+        var v=d[i]; if(v<min)min=v; if(v>max)max=v;
+      }
+      ctx.moveTo(x+0.5,(1+min)*H/2); ctx.lineTo(x+0.5,(1+max)*H/2);
+    }
+    ctx.stroke();
+  }
+  function estimate(ab){
+    var sr=ab.sampleRate, d=ab.getChannelData(0);
+    var maxLen=Math.min(d.length, sr*90);
+    var hop=512, frames=Math.floor(maxLen/hop);
+    var energy=new Float32Array(frames);
+    for(var i=0;i<frames;i++){
+      var s=0, base=i*hop;
+      for(var j=0;j<hop;j+=4){var v=d[base+j]; s+=v*v;}
+      energy[i]=s;
+    }
+    var onset=new Float32Array(frames);
+    for(var i=1;i<frames;i++){var diff=energy[i]-energy[i-1]; onset[i]=diff>0?diff:0;}
+    var fps=sr/hop;
+    var minLag=Math.floor(fps*60/200), maxLag=Math.ceil(fps*60/50); // 50-200 BPM
+    var best=[], lag, l2;
+    var corr=new Float32Array(maxLag+1);
+    for(lag=minLag;lag<=maxLag;lag++){
+      var c=0;
+      for(var i=0;i+lag<frames;i++)c+=onset[i]*onset[i+lag];
+      corr[lag]=c;
+    }
+    var bestLag=-1, bestVal=-1;
+    for(lag=minLag;lag<=maxLag;lag++){if(corr[lag]>bestVal){bestVal=corr[lag];bestLag=lag;}}
+    if(bestLag<0||bestVal<=0)return null;
+    var bpm=60*fps/bestLag;
+    // prefer the value in 70-160 by halving/doubling
+    var main=bpm;
+    while(main<70)main*=2;
+    while(main>160)main/=2;
+    var alts=[Math.round(bpm), Math.round(bpm*2), Math.round(bpm/2)].filter(function(v){return v>=40&&v<=240;});
+    alts=alts.filter(function(v,i){return alts.indexOf(v)===i&&v!==Math.round(main);});
+    return {main:Math.round(main), alt:alts};
+  }
+})();
+</script>
+</body>
+</html>
