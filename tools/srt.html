@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>セリフ台本→字幕ファイル（SRT）変換 | トレーラープロジェクト</title>
+<meta name="description" content="セリフの台本テキストを、YouTube等で使える字幕ファイル（SRT形式）に変換する無料ツール。1行の表示秒数を指定して自動でタイムコードを割り当て。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: .98rem; background: #fff; line-height: 1.8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 90px; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>セリフ台本 → 字幕ファイル（SRT）変換</h1>
+  <p>セリフやナレーションの台本テキストを、字幕ファイル（SRT形式）に変換する無料ツールです。1行を1つの字幕として、表示秒数を均等に割り当てます。YouTubeの字幕や、動画編集ソフトへの読み込みの「下書き」としてどうぞ（最終的なタイミング調整は動画に合わせてください）。</p>
+
+  <h2>台本（1行＝1字幕）</h2>
+  <textarea id="text" rows="10" placeholder="こんにちは、魔王らて子だぉ。
+今日は新しいゲームを紹介するよ。
+まずはタイトル画面から見ていこう。"></textarea>
+  <div class="controls">
+    <label>開始時間（秒） <input type="number" id="start" value="0" min="0" step="0.5"></label>
+    <label>1行の基本表示（秒） <input type="number" id="base" value="3" min="0.5" step="0.5"></label>
+    <label>文字数で伸ばす（秒／10文字） <input type="number" id="per" value="0.5" min="0" step="0.1"></label>
+    <label>字幕どうしの間隔（秒） <input type="number" id="gap" value="0.1" min="0" step="0.05"></label>
+  </div>
+  <button id="go" type="button">SRTに変換する</button>
+
+  <h2>生成されたSRT</h2>
+  <textarea id="out" rows="12" readonly style="font-family:monospace"></textarea>
+  <p style="margin-top:8px"><button id="dl" type="button">subtitle.srt をダウンロード</button></p>
+
+  <h2>SRT形式について</h2>
+  <p>SRTはもっとも広く使われている字幕ファイル形式で、YouTubeの字幕アップロードや、多くの動画編集ソフト（Premiere Pro、DaVinci Resolve、Filmora等）で読み込めます。このツールでは「1行＝1字幕、長さは文字数に応じて自動調整」というシンプルな割り当てをします。実際の発話に合わせた微調整は、読み込んだ先のソフトで行ってください。</p>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで処理されます。空行は字幕に含まれません。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  function tc(t){
+    var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=Math.floor(t%60), ms=Math.round((t-Math.floor(t))*1000);
+    if(ms===1000){ms=0;s++;}
+    function p(n,l){return String(n).padStart(l,'0');}
+    return p(h,2)+':'+p(m,2)+':'+p(s,2)+','+p(ms,3);
+  }
+  var srt='';
+  document.getElementById('go').addEventListener('click',function(){
+    var lines=document.getElementById('text').value.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    var start=Math.max(0,+document.getElementById('start').value||0);
+    var base=Math.max(0.5,+document.getElementById('base').value||3);
+    var per=Math.max(0,+document.getElementById('per').value||0);
+    var gap=Math.max(0,+document.getElementById('gap').value||0);
+    var t=start, blocks=[];
+    lines.forEach(function(line,i){
+      var dur=base+Math.floor(line.length/10)*per;
+      blocks.push((i+1)+'\n'+tc(t)+' --> '+tc(t+dur)+'\n'+line);
+      t+=dur+gap;
+    });
+    srt=blocks.join('\n\n');
+    document.getElementById('out').value=srt;
+  });
+  document.getElementById('dl').addEventListener('click',function(){
+    if(!srt){alert('先に変換してください');return;}
+    var blob=new Blob(['\ufeff'+srt],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='subtitle.srt'; a.click();
+  });
+})();
+</script>
+</body>
+</html>
