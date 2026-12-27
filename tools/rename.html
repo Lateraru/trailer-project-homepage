@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一括リネーム表生成ツール | トレーラープロジェクト</title>
+<meta name="description" content="ファイル名の一覧から、連番や置換を適用した新しいファイル名の一覧（リネーム表）を生成する無料ツール。Windows／Mac向けの実行コマンドも出力。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: .92rem; background: #fff; font-family: monospace; line-height: 1.6; }
+  input[type=text], input[type=number] { padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 16px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>一括リネーム表生成</h1>
+  <p>たくさんのファイルの名前を一括で変えたいときの「変更前→変更後」の対応表を作る無料ツールです。連番の振り直しや、文字の置換・追加を適用した新しい名前を一覧化し、そのまま実行できるWindows（PowerShell）／Mac（ターミナル）向けコマンドも出力します。</p>
+
+  <h2>現在のファイル名（1行に1つ）</h2>
+  <textarea id="names" rows="8">IMG_0231.jpg
+IMG_0232.jpg
+IMG_0233.jpg
+スクリーンショット 2026-12-01.png</textarea>
+
+  <div class="controls">
+    <label>置換： <input type="text" id="from" placeholder="IMG_"></label>
+    <label>→ <input type="text" id="to" placeholder="kyoto_"></label>
+    <label>先頭に追加 <input type="text" id="prefix" placeholder=""></label>
+    <label>末尾に追加（拡張子の前） <input type="text" id="suffix" placeholder=""></label>
+    <label><input type="checkbox" id="renum"> 連番に振り直す</label>
+    <label>連番の開始 <input type="number" id="start" value="1" style="width:70px"></label>
+    <label>桁数 <input type="number" id="digits" value="3" min="1" max="8" style="width:60px"></label>
+    <label>連番の前の文字 <input type="text" id="base" placeholder="photo_"></label>
+  </div>
+  <button id="go" type="button">リネーム表を作る</button>
+
+  <h2>リネーム表</h2>
+  <textarea id="table" rows="8" readonly></textarea>
+  <h2>Windows（PowerShell）用コマンド</h2>
+  <textarea id="ps" rows="6" readonly></textarea>
+  <h2>Mac（ターミナル）用コマンド</h2>
+  <textarea id="sh" rows="6" readonly></textarea>
+  <p style="margin-top:8px"><button id="copyps" type="button">PowerShell用をコピー</button> <button id="copysh" type="button">Mac用をコピー</button></p>
+
+  <h2>使い方と注意</h2>
+  <ol>
+    <li>対象フォルダでファイル名の一覧を取得して貼り付けます（Windowsならエクスプローラーで選択してShift+右クリック→「パスのコピー」から名前だけに整える、等の方法があります）。</li>
+    <li>置換や連番の条件を指定して「リネーム表を作る」を押します。</li>
+    <li>表を確認してから、コマンドを対象フォルダで実行してください。<strong>実行は元に戻せない場合があります。先にフォルダごとバックアップを取ることを強くおすすめします。</strong></li>
+  </ol>
+  <p class="note">※ このツールは表とコマンドの生成だけを行い、あなたのファイルに直接触れることはありません。入力した内容は外部に送信されません。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  function splitExt(name){
+    var i=name.lastIndexOf('.');
+    return i>0?[name.slice(0,i),name.slice(i)]:[name,''];
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    var names=document.getElementById('names').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    var from=document.getElementById('from').value, to=document.getElementById('to').value;
+    var prefix=document.getElementById('prefix').value, suffix=document.getElementById('suffix').value;
+    var renum=document.getElementById('renum').checked;
+    var start=+document.getElementById('start').value||1, digits=Math.max(1,+document.getElementById('digits').value||3);
+    var base=document.getElementById('base').value;
+    var pairs=names.map(function(name,i){
+      var parts=splitExt(name), body=parts[0], ext=parts[1], nb;
+      if(renum){ nb=base+String(start+i).padStart(digits,'0'); }
+      else{
+        nb=body;
+        if(from)nb=nb.split(from).join(to);
+        nb=prefix+nb+suffix;
+      }
+      return [name, nb+ext];
+    });
+    document.getElementById('table').value=pairs.map(function(p){return p[0]+' → '+p[1];}).join('\n');
+    function psq(s){return "'"+s.replace(/'/g,"''")+"'";}
+    function shq(s){return "'"+s.replace(/'/g,"'\\''")+"'";}
+    document.getElementById('ps').value=pairs.map(function(p){return 'Rename-Item -LiteralPath '+psq(p[0])+' -NewName '+psq(p[1]);}).join('\n');
+    document.getElementById('sh').value=pairs.map(function(p){return 'mv -- '+shq(p[0])+' '+shq(p[1]);}).join('\n');
+  });
+  function copy(id){
+    var ta=document.getElementById(id); ta.select();
+    if(navigator.clipboard)navigator.clipboard.writeText(ta.value); else document.execCommand('copy');
+  }
+  document.getElementById('copyps').addEventListener('click',function(){copy('ps');});
+  document.getElementById('copysh').addEventListener('click',function(){copy('sh');});
+})();
+</script>
+</body>
+</html>
