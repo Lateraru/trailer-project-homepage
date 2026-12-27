@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動画の倍速時の所要時間計算 | トレーラープロジェクト</title>
+<meta name="description" content="動画や音声を倍速再生したときに何分で見終わるか、逆に「何分で終わらせたいか」から必要な倍速を計算する無料ツール。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 90px; padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #fffdfa; }
+  th, td { border: 1px solid #8886; padding: 8px 12px; text-align: left; font-size: .95rem; }
+  th { background: #f3ead8; }
+  .result { padding: 18px 22px; border: 1px solid #8886; border-radius: 12px; background: #fffdfa; margin: 16px 0; }
+  .big { font-size: 1.5rem; font-weight: 700; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>倍速時の所要時間計算</h1>
+  <p>動画や音声を倍速で再生したときに「何分で見終わるか」を計算する無料ツールです。逆に「この時間までに終わらせたい」から必要な倍速も分かります。講義動画や配信アーカイブの視聴計画にどうぞ。</p>
+
+  <div class="controls">
+    <label>動画の長さ： <input type="number" id="hh" value="1" min="0"> 時間</label>
+    <label><input type="number" id="mm" value="30" min="0" max="59"> 分</label>
+    <label><input type="number" id="ss" value="0" min="0" max="59"> 秒</label>
+  </div>
+
+  <table id="tbl">
+    <tr><th>再生速度</th><th>所要時間</th><th>節約できる時間</th></tr>
+  </table>
+
+  <h2>目標時間から倍速を逆算</h2>
+  <div class="controls">
+    <label>終わらせたい時間： <input type="number" id="t_h" value="0" min="0"> 時間</label>
+    <label><input type="number" id="t_m" value="45" min="0" max="59"> 分</label>
+  </div>
+  <div class="result" id="inv">—</div>
+
+  <h2>倍速視聴のコツ</h2>
+  <ul>
+    <li>講義・トーク系は1.5〜2倍速でも内容を追いやすいことが多いです。まずは1.25倍から慣らすのがおすすめです。</li>
+    <li>「ながら視聴」で流すだけなら2倍速以上、メモを取りながらなら1.25〜1.5倍速が現実的です。</li>
+    <li>倍速で節約した時間は、復習や実践に回すと効果的です。</li>
+  </ul>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで計算されます。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var SPEEDS=[1.25,1.5,1.75,2,2.5,3];
+  function fmt(sec){
+    sec=Math.round(sec);
+    var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+    return (h?h+'時間':'')+m+'分'+(s?s+'秒':'');
+  }
+  function total(){ return (+document.getElementById('hh').value||0)*3600+(+document.getElementById('mm').value||0)*60+(+document.getElementById('ss').value||0); }
+  function calc(){
+    var t=total();
+    var tbl=document.getElementById('tbl');
+    var html='<tr><th>再生速度</th><th>所要時間</th><th>節約できる時間</th></tr>';
+    SPEEDS.forEach(function(sp){
+      html+='<tr><td>'+sp+'倍速</td><td>'+(t?fmt(t/sp):'—')+'</td><td>'+(t?fmt(t-t/sp):'—')+'</td></tr>';
+    });
+    tbl.innerHTML=html;
+    var target=(+document.getElementById('t_h').value||0)*3600+(+document.getElementById('t_m').value||0)*60;
+    var inv=document.getElementById('inv');
+    if(t&&target>0){
+      var need=t/target;
+      inv.innerHTML='必要な倍速：<span class="big">'+need.toFixed(2)+'倍</span>（'+fmt(target)+'で終わらせる場合）'+(need>3?'　※ 3倍を超えると内容を追うのが難しくなります。動画を分けて見ることも検討してください。':'');
+    }else inv.textContent='動画の長さと目標時間を入力してください。';
+  }
+  ['hh','mm','ss','t_h','t_m'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',calc);
+    document.getElementById(id).addEventListener('change',calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
