@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像→PDF化／PDFの分割・結合 | トレーラープロジェクト</title>
+<meta name="description" content="複数の画像を1つのPDFにまとめたり、PDFをページごとに分割したり、複数のPDFを結合したりできる無料ツール。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 24px 16px; text-align: center; background: #fffdfa; cursor: pointer; margin-bottom: 12px; }
+  .drop.over { background: #f3ead8; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .item { padding: 6px 4px; border-bottom: 1px solid #8884; font-size: .92rem; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>画像→PDF化／PDFの分割・結合</h1>
+  <p>PDFまわりの3つの作業――「複数の画像を1つのPDFにまとめる」「PDFをページごとに分割する」「複数のPDFを1つに結合する」――をブラウザで行える無料ツールです。資料の送付や申請書類の整理にどうぞ。</p>
+
+  <h2>画像 → PDF</h2>
+  <div class="drop" id="drop1">
+    <p style="margin:0">ここに画像をドラッグ＆ドロップ（複数可・ファイル名順）<br>またはクリックしてファイルを選んでください（JPG / PNG）</p>
+    <input type="file" id="file1" accept="image/jpeg,image/png" multiple hidden>
+  </div>
+  <button id="img2pdf" type="button">PDFを作成する</button>
+  <p id="out1" style="margin-top:10px"></p>
+
+  <h2>PDF → ページごとに分割</h2>
+  <div class="drop" id="drop2">
+    <p style="margin:0">ここにPDFをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file2" accept="application/pdf" hidden>
+  </div>
+  <button id="split" type="button">分割する</button>
+  <div id="out2" style="margin-top:10px"></div>
+
+  <h2>PDF + PDF → 結合</h2>
+  <div class="drop" id="drop3">
+    <p style="margin:0">ここにPDFをドラッグ＆ドロップ（複数可・ファイル名順）<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file3" accept="application/pdf" multiple hidden>
+  </div>
+  <button id="merge" type="button">結合する</button>
+  <p id="out3" style="margin-top:10px"></p>
+
+  <h2>使い方の注意</h2>
+  <ul>
+    <li>画像→PDFでは、画像1枚がPDFの1ページになります（ページサイズは画像の大きさに合わせます）。</li>
+    <li>分割は1ページずつのファイルになります。ページ数が多いPDFではダウンロードもその数だけ必要です。</li>
+    <li>パスワードで保護されたPDFや、破損したPDFは扱えません。</li>
+  </ul>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます（PDF処理ライブラリのみCDNから読み込みます）。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var PDFLibRef=window.PDFLib;
+  var store={f1:[],f2:null,f3:[]};
+  function setup(id,inputId,key,multi){
+    var drop=document.getElementById(id), input=document.getElementById(inputId);
+    drop.addEventListener('click',function(){input.click();});
+    drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+    drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+    drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');set(e.dataTransfer.files);});
+    input.addEventListener('change',function(){set(input.files);});
+    function set(fl){
+      var arr=Array.prototype.slice.call(fl).sort(function(a,b){return a.name<b.name?-1:1;});
+      if(multi)store[key]=arr; else store[key]=arr[0]||null;
+      drop.querySelector('p').textContent=(multi?arr.map(function(f){return f.name;}).join('、'):arr.length?arr[0].name:'')||'ファイルが選ばれていません';
+    }
+  }
+  setup('drop1','file1','f1',true);
+  setup('drop2','file2','f2',false);
+  setup('drop3','file3','f3',true);
+  function dl(bytes,name,out){
+    var blob=new Blob([bytes],{type:'application/pdf'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    a.textContent=name+' をダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+    out.innerHTML=''; out.appendChild(a);
+  }
+  document.getElementById('img2pdf').addEventListener('click',async function(){
+    var out=document.getElementById('out1');
+    if(!store.f1.length){out.textContent='先に画像を選んでください。';return;}
+    out.textContent='作成中…';
+    try{
+      var doc=await PDFLibRef.PDFDocument.create();
+      for(var i=0;i<store.f1.length;i++){
+        var f=store.f1[i], buf=await f.arrayBuffer();
+        var img=f.type==='image/png'?await doc.embedPng(buf):await doc.embedJpg(buf);
+        var page=doc.addPage([img.width,img.height]);
+        page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+      }
+      dl(await doc.save(),'images.pdf',out);
+    }catch(e){ out.textContent='作成に失敗しました。JPG／PNG画像でお試しください。'; }
+  });
+  document.getElementById('split').addEventListener('click',async function(){
+    var out=document.getElementById('out2');
+    if(!store.f2){out.textContent='先にPDFを選んでください。';return;}
+    out.textContent='分割中…';
+    try{
+      var src=await PDFLibRef.PDFDocument.load(await store.f2.arrayBuffer());
+      var n=src.getPageCount();
+      out.innerHTML='全'+n+'ページに分割しました：';
+      for(var i=0;i<n;i++){
+        var doc=await PDFLibRef.PDFDocument.create();
+        var copied=await doc.copyPages(src,[i]);
+        doc.addPage(copied[0]);
+        var bytes=await doc.save();
+        var div=document.createElement('div'); div.className='item';
+        var blob=new Blob([bytes],{type:'application/pdf'});
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download='page_'+String(i+1).padStart(3,'0')+'.pdf';
+        a.textContent=(i+1)+'ページ目（'+(blob.size/1024).toFixed(0)+' KB）';
+        div.appendChild(a); out.appendChild(div);
+      }
+    }catch(e){ out.textContent='分割に失敗しました。保護されていないPDFでお試しください。'; }
+  });
+  document.getElementById('merge').addEventListener('click',async function(){
+    var out=document.getElementById('out3');
+    if(store.f3.length<2){out.textContent='結合にはPDFが2つ以上必要です。';return;}
+    out.textContent='結合中…';
+    try{
+      var doc=await PDFLibRef.PDFDocument.create();
+      for(var i=0;i<store.f3.length;i++){
+        var src=await PDFLibRef.PDFDocument.load(await store.f3[i].arrayBuffer());
+        var pages=await doc.copyPages(src,src.getPageIndices());
+        pages.forEach(function(p){doc.addPage(p);});
+      }
+      dl(await doc.save(),'merged.pdf',out);
+    }catch(e){ out.textContent='結合に失敗しました。保護されていないPDFでお試しください。'; }
+  });
+})();
+</script>
+</body>
+</html>
