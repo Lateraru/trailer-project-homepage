@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アイコン一括生成（16〜512px＋favicon） | トレーラープロジェクト</title>
+<meta name="description" content="1枚の画像から16px〜512pxのアイコンセットとfaviconを一括生成できる無料ツール。アプリ・サイト・ゲームのアイコン作成に。画像は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; margin: 20px 0; }
+  .cell { text-align: center; font-size: .88rem; }
+  .cell img { border: 1px solid #8886; border-radius: 8px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/16px 16px; image-rendering: auto; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>アイコン一括生成</h1>
+  <p>1枚の画像から、16px〜512pxまでの各サイズのアイコンと、Webサイト用のfaviconをまとめて生成する無料ツールです。元画像が正方形でない場合は、中央を正方形に切り取ってから縮小します。512px以上の正方形画像を用意すると、すべてのサイズが綺麗に作れます。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに画像をドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（正方形推奨）</p>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p id="dlall"></p>
+
+  <h2>生成されるサイズ</h2>
+  <ul>
+    <li><strong>512 / 192px</strong>：AndroidアプリやPWAのアイコン用</li>
+    <li><strong>180px</strong>：iPhoneのホーム画面アイコン（apple-touch-icon）用</li>
+    <li><strong>64 / 48 / 32 / 16px</strong>：WebサイトのfaviconやWindowsのアイコン用</li>
+  </ul>
+  <p>faviconは、このツールで作った32px（または16px）のPNGをそのまま使えます。HTMLでは <code>&lt;link rel="icon" href="favicon.png"&gt;</code> のように指定します。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>アイコンの元になる画像をドロップします。</li>
+    <li>各サイズのプレビューとダウンロードリンクが自動で表示されます。</li>
+    <li>必要なサイズを個別にダウンロードしてください。</li>
+  </ol>
+  <p class="note">※ 読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。小さいサイズでは細かい絵柄が潰れて見えにくくなります。16pxでも判別できる、太めのデザインがアイコン向きです。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file');
+  var SIZES=[512,192,180,64,48,32,16];
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    var url=URL.createObjectURL(f), img=new Image();
+    img.onload=function(){
+      var side=Math.min(img.naturalWidth,img.naturalHeight);
+      var sx=(img.naturalWidth-side)/2, sy=(img.naturalHeight-side)/2;
+      var grid=document.getElementById('grid'); grid.innerHTML='';
+      SIZES.forEach(function(s){
+        var cv=document.createElement('canvas'); cv.width=s; cv.height=s;
+        var ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+        ctx.drawImage(img,sx,sy,side,side,0,0,s,s);
+        var cell=document.createElement('div'); cell.className='cell';
+        var im=document.createElement('img'); im.width=Math.min(s,96); im.height=Math.min(s,96); im.src=cv.toDataURL('image/png');
+        var lb=document.createElement('div'); lb.textContent=s+'×'+s+'px';
+        var a=document.createElement('a'); a.textContent='ダウンロード';
+        cv.toBlob(function(b){a.href=URL.createObjectURL(b);},'image/png');
+        a.download='icon-'+s+'.png';
+        cell.appendChild(im); cell.appendChild(lb); cell.appendChild(a);
+        grid.appendChild(cell);
+      });
+    };
+    img.src=url;
+  }
+})();
+</script>
+</body>
+</html>
