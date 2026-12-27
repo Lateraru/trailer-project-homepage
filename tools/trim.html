@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>透過PNGの余白トリミング（スプライト用） | トレーラープロジェクト</title>
+<meta name="description" content="透過PNGの周りの透明な余白を自動で切り取る無料ツール。スプライトや立ち絵素材の無駄な余白を詰めて、当たり判定や配置を扱いやすく。画像は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/24px 24px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>透過PNGの余白トリミング</h1>
+  <p>透過PNGの周りに残った透明な余白を、自動でぴったり切り取る無料ツールです。キャラクターの立ち絵やスプライトは、余白が大きいとゲームエンジン上での配置や当たり判定がずれて扱いにくくなります。絵が描かれている範囲まで詰めることで、素材として扱いやすくなります。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに透過PNGをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file" accept="image/png,image/webp" hidden>
+  </div>
+
+  <div class="controls">
+    <label>残す余白（px） <input type="number" id="pad" value="0" min="0" max="200" style="width:80px"></label>
+    <label>透明とみなす上限（アルファ値） <input type="number" id="th" value="0" min="0" max="254" style="width:80px"></label>
+  </div>
+  <button id="go" type="button">トリミングする</button>
+  <p id="info" style="margin-top:12px"></p>
+  <canvas id="cv" width="1" height="1"></canvas>
+  <p id="dl" style="margin-top:12px"></p>
+
+  <h2>こんなときに</h2>
+  <ul>
+    <li>AI生成や描画ソフトの書き出しで、キャンバスいっぱいに余白が付いた立ち絵を詰めたいとき</li>
+    <li>スプライトシート化の前に、各コマの大きさをそろえたいとき</li>
+    <li>容量削減：透明部分が減るぶん、PNGの容量も小さくなります</li>
+  </ul>
+  <p>「残す余白」を指定すると、絵の周りに指定ピクセルだけ余白を残して切り取ります。エンジン側で縁が欠けるのが心配な場合は2〜4px残すのがおすすめです。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>透過PNGをドロップします。</li>
+    <li>必要なら余白と透明の判定値を調整して「トリミングする」を押します。</li>
+    <li>プレビューと、切り取り前後のサイズが表示されます。「ダウンロード」から保存してください。</li>
+  </ol>
+  <p class="note">※ 読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。完全に透明でない薄いゴミ（半透明のノイズ）が残っていると、その位置まで絵として判定されます。その場合は「透明とみなす上限」を上げてください。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), img=null, fname='image';
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    fname=f.name.replace(/\.[^.]+$/,'');
+    var url=URL.createObjectURL(f); img=new Image();
+    img.onload=function(){document.getElementById('info').textContent='元画像：'+img.naturalWidth+'×'+img.naturalHeight+'px';};
+    img.src=url;
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    if(!img){alert('先に画像を選んでください');return;}
+    var pad=+document.getElementById('pad').value||0, th=+document.getElementById('th').value||0;
+    var W=img.naturalWidth, H=img.naturalHeight;
+    var src=document.createElement('canvas'); src.width=W; src.height=H;
+    var sctx=src.getContext('2d'); sctx.drawImage(img,0,0);
+    var data=sctx.getImageData(0,0,W,H).data;
+    var minX=W, minY=H, maxX=-1, maxY=-1;
+    for(var y=0;y<H;y++){for(var x=0;x<W;x++){
+      if(data[(y*W+x)*4+3]>th){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; }
+    }}
+    if(maxX<0){document.getElementById('info').textContent='絵の部分が見つかりませんでした（全部が透明です）。';return;}
+    minX=Math.max(0,minX-pad); minY=Math.max(0,minY-pad); maxX=Math.min(W-1,maxX+pad); maxY=Math.min(H-1,maxY+pad);
+    var w=maxX-minX+1, h=maxY-minY+1;
+    var cv=document.getElementById('cv'); cv.width=w; cv.height=h;
+    cv.getContext('2d').drawImage(src,minX,minY,w,h,0,0,w,h);
+    document.getElementById('info').textContent='元画像：'+W+'×'+H+'px → トリミング後：'+w+'×'+h+'px（左'+minX+'px・上'+minY+'pxから切り取り）';
+    cv.toBlob(function(blob){
+      var dl=document.getElementById('dl'); dl.innerHTML='';
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname+'_trimmed.png';
+      a.textContent='ダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+      dl.appendChild(a);
+    },'image/png');
+  });
+})();
+</script>
+</body>
+</html>
