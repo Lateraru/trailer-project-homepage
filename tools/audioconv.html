@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAV⇔MP3変換・切り取り・フェード | トレーラープロジェクト</title>
+<meta name="description" content="音声ファイルのWAV⇔MP3変換、必要な部分の切り取り、フェードイン／アウト付けをブラウザでできる無料ツール。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 90px; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>音声変換・切り取り・フェード</h1>
+  <p>音声ファイルの形式変換（WAV／MP3）、必要な部分だけの切り取り、フェードイン／フェードアウト付けをまとめて行える無料ツールです。「録音したWAVを軽いMP3にして共有したい」「曲の頭とお尻にフェードを付けたい」といった軽い編集にどうぞ。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに音声ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（WAV / MP3 / M4A / OGG など）</p>
+    <input type="file" id="file" accept="audio/*" hidden>
+  </div>
+  <p id="info"></p>
+
+  <div class="controls">
+    <label>開始（秒） <input type="number" id="start" value="0" min="0" step="0.1"></label>
+    <label>終了（秒） <input type="number" id="end" value="0" min="0" step="0.1"></label>
+    <label>フェードイン（秒） <input type="number" id="fin" value="0" min="0" step="0.1"></label>
+    <label>フェードアウト（秒） <input type="number" id="fout" value="0" min="0" step="0.1"></label>
+    <label>出力形式 <select id="fmt"><option value="wav">WAV</option><option value="mp3">MP3（192kbps）</option></select></label>
+  </div>
+  <button id="go" type="button">変換する</button>
+  <p id="dl" style="margin-top:12px"></p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>音声ファイルをドロップすると、長さが表示され、終了（秒）に全体の長さが入ります。</li>
+    <li>切り取りたい範囲とフェードの長さを指定します（全体を使う場合は開始0・終了そのまま）。</li>
+    <li>出力形式を選んで「変換する」を押すと、ダウンロードリンクが出ます。</li>
+  </ol>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます（MP3変換ライブラリのみCDNから読み込みます）。MP3出力はモノラル／ステレオを元のまま保持します。長いファイルのMP3変換には時間がかかることがあります。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), buffer=null, fname='audio';
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    fname=f.name.replace(/\.[^.]+$/,'');
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    f.arrayBuffer().then(function(b){return ac.decodeAudioData(b);}).then(function(ab){
+      buffer=ab;
+      document.getElementById('info').textContent='読み込み完了：'+ab.duration.toFixed(1)+'秒／'+ab.numberOfChannels+'ch／'+ab.sampleRate+'Hz';
+      document.getElementById('end').value=ab.duration.toFixed(1);
+    }).catch(function(){document.getElementById('info').textContent='このファイルは読み込めませんでした。';});
+  }
+  function render(){
+    var sr=buffer.sampleRate;
+    var start=Math.max(0,+document.getElementById('start').value||0);
+    var end=Math.min(buffer.duration,+document.getElementById('end').value||buffer.duration);
+    if(end<=start)end=buffer.duration;
+    var fin=Math.max(0,+document.getElementById('fin').value||0), fout=Math.max(0,+document.getElementById('fout').value||0);
+    var frames=Math.floor((end-start)*sr);
+    var off=new OfflineAudioContext(buffer.numberOfChannels,frames,sr);
+    var src=off.createBufferSource(); src.buffer=buffer;
+    var gain=off.createGain(); var dur=end-start;
+    gain.gain.setValueAtTime(fin>0?0:1,0);
+    if(fin>0)gain.gain.linearRampToValueAtTime(1,Math.min(fin,dur));
+    if(fout>0){gain.gain.setValueAtTime(1,Math.max(0,dur-fout));gain.gain.linearRampToValueAtTime(0,dur);}
+    src.connect(gain); gain.connect(off.destination);
+    src.start(0,start,dur);
+    return off.startRendering();
+  }
+  function toWav(ab){
+    var chs=ab.numberOfChannels, sr=ab.sampleRate, len=ab.length*chs*2+44;
+    var buf=new ArrayBuffer(len), v=new DataView(buf);
+    function ws(off,s){for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));}
+    ws(0,'RIFF'); v.setUint32(4,len-8,true); ws(8,'WAVEfmt '); v.setUint32(16,16,true);
+    v.setUint16(20,1,true); v.setUint16(22,chs,true); v.setUint32(24,sr,true);
+    v.setUint32(28,sr*chs*2,true); v.setUint16(32,chs*2,true); v.setUint16(34,16,true);
+    ws(36,'data'); v.setUint32(40,len-44,true);
+    var chans=[]; for(var c=0;c<chs;c++)chans.push(ab.getChannelData(c));
+    var off=44;
+    for(var i=0;i<ab.length;i++)for(var c=0;c<chs;c++){
+      var s=Math.max(-1,Math.min(1,chans[c][i]));
+      v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true); off+=2;
+    }
+    return new Blob([buf],{type:'audio/wav'});
+  }
+  function toMp3(ab){
+    var chs=Math.min(2,ab.numberOfChannels), sr=ab.sampleRate;
+    var enc=new lamejs.Mp3Encoder(chs,sr,192);
+    var L=ab.getChannelData(0), R=chs>1?ab.getChannelData(1):L;
+    var parts=[], block=1152;
+    function f2i16(ch){var o=new Int16Array(ch.length);for(var i=0;i<ch.length;i++){var s=Math.max(-1,Math.min(1,ch[i]));o[i]=s<0?s*0x8000:s*0x7FFF;}return o;}
+    var Li=f2i16(L), Ri=f2i16(R);
+    for(var i=0;i<Li.length;i+=block){
+      var d=chs>1?enc.encodeBuffer(Li.subarray(i,i+block),Ri.subarray(i,i+block)):enc.encodeBuffer(Li.subarray(i,i+block));
+      if(d.length)parts.push(new Int8Array(d));
+    }
+    var end=enc.flush(); if(end.length)parts.push(new Int8Array(end));
+    return new Blob(parts,{type:'audio/mpeg'});
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    if(!buffer){alert('先に音声ファイルを選んでください');return;}
+    var fmt=document.getElementById('fmt').value;
+    var dl=document.getElementById('dl'); dl.textContent='変換中…';
+    render().then(function(ab){
+      var blob=fmt==='wav'?toWav(ab):toMp3(ab);
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname+'_edited.'+fmt;
+      a.textContent='ダウンロード（'+(blob.size/1024).toFixed(0)+' KB／'+ab.duration.toFixed(1)+'秒）';
+      dl.innerHTML=''; dl.appendChild(a);
+    });
+  });
+})();
+</script>
+</body>
+</html>
