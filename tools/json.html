@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON整形・チェックツール | トレーラープロジェクト</title>
+<meta name="description" content="JSONを見やすく整形（インデント）し、文法エラーの位置を知らせる無料ツール。圧縮（minify）も可能。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: .92rem; background: #fff; font-family: monospace; line-height: 1.6; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .ok { color: #2e7d32; font-weight: 700; }
+  .ng { color: #b03030; font-weight: 700; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>JSON整形・チェック</h1>
+  <p>JSONデータを読みやすく整形（プリティプリント）し、文法エラーがないかをチェックする無料ツールです。設定ファイルやAPIのレスポンス、ゲームのセーブデータなど、「1行に潰れて読めないJSON」を人間が読める形に直します。圧縮（改行なしの1行化）もできます。</p>
+
+  <textarea id="input" rows="10" placeholder='{"name":"らて子","level":123,"items":["剣","杖"]}'></textarea>
+  <div class="controls">
+    <label>インデント <select id="indent"><option value="2">2スペース</option><option value="4">4スペース</option><option value="tab">タブ</option></select></label>
+    <button id="fmt" type="button">整形する</button>
+    <button id="min" type="button">圧縮する</button>
+    <button id="copy" type="button">結果をコピー</button>
+  </div>
+  <p id="status"></p>
+  <textarea id="out" rows="14" readonly placeholder="結果がここに表示されます"></textarea>
+
+  <h2>よくあるJSONエラー</h2>
+  <ul>
+    <li>最後の要素の後ろにカンマが残っている（JSONでは末尾カンマ不可）</li>
+    <li>文字列がシングルクォート（'）で囲まれている（JSONはダブルクォートのみ）</li>
+    <li>キー名にクォートが付いていない</li>
+    <li>括弧（{}と[]）の対応が合っていない</li>
+  </ul>
+  <p>エラーがある場合、このツールはブラウザの判定メッセージと、おおよその位置を表示します。</p>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで処理されます。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var input=document.getElementById('input'), out=document.getElementById('out'), status=document.getElementById('status');
+  function run(minify){
+    var src=input.value.trim();
+    if(!src){status.innerHTML='<span class="ng">JSONを入力してください。</span>';return;}
+    try{
+      var obj=JSON.parse(src);
+      var ind=document.getElementById('indent').value;
+      out.value=minify?JSON.stringify(obj):JSON.stringify(obj,null,ind==='tab'?'\t':+ind);
+      status.innerHTML='<span class="ok">✓ 正しいJSONです。</span>（'+src.length.toLocaleString()+'文字 → '+out.value.length.toLocaleString()+'文字）';
+    }catch(e){
+      status.innerHTML='<span class="ng">✗ エラー：</span>'+e.message;
+      out.value='';
+    }
+  }
+  document.getElementById('fmt').addEventListener('click',function(){run(false);});
+  document.getElementById('min').addEventListener('click',function(){run(true);});
+  document.getElementById('copy').addEventListener('click',function(){
+    out.select(); if(navigator.clipboard)navigator.clipboard.writeText(out.value); else document.execCommand('copy');
+  });
+})();
+</script>
+</body>
+</html>
