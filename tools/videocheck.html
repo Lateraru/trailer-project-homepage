@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動画の解像度・長さ・容量チェッカー | トレーラープロジェクト</title>
+<meta name="description" content="動画ファイルの解像度・長さ・容量・ビットレートをブラウザで確認できる無料ツール。投稿前の仕様確認に。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #fffdfa; display: none; }
+  th, td { border: 1px solid #8886; padding: 8px 12px; text-align: left; font-size: .95rem; }
+  th { background: #f3ead8; width: 40%; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>動画の解像度・長さ・容量チェッカー</h1>
+  <p>動画ファイルの基本情報をまとめて確認できる無料ツールです。「この動画、投稿先の制限に収まっているか」を、解像度・長さ・容量・ビットレートの4点からチェックできます。書き出し設定の確認にもどうぞ。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに動画ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（MP4 / WebM / MOV など）</p>
+    <input type="file" id="file" accept="video/*" hidden>
+  </div>
+
+  <table id="tbl">
+    <tr><th>ファイル名</th><td id="r_name"></td></tr>
+    <tr><th>形式</th><td id="r_type"></td></tr>
+    <tr><th>解像度</th><td id="r_res"></td></tr>
+    <tr><th>向き・比率</th><td id="r_ratio"></td></tr>
+    <tr><th>長さ</th><td id="r_dur"></td></tr>
+    <tr><th>容量</th><td id="r_size"></td></tr>
+    <tr><th>平均ビットレート（目安）</th><td id="r_br"></td></tr>
+    <tr><th>画質の目安判定</th><td id="r_judge"></td></tr>
+  </table>
+  <p id="err" style="color:#a33"></p>
+
+  <h2>目安の読み方</h2>
+  <ul>
+    <li><strong>解像度</strong>：1920×1080がフルHD、1280×720がHD、3840×2160が4Kです。投稿先の推奨に合っているか確認しましょう。</li>
+    <li><strong>ビットレート</strong>：1秒あたりのデータ量で、画質に直結します。フルHDの動画なら8〜16Mbps程度が一般的です。極端に低いと画質が粗くなります。</li>
+    <li><strong>容量</strong>：投稿先の上限（例：Xの通常投稿は512MBまで等）に収まっているかの確認に。</li>
+  </ul>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>動画ファイルをドロップするだけで、情報が表に表示されます。</li>
+    <li>場面の静止画が欲しい場合は<a href="thumb.html">動画サムネイル抽出</a>、短い動画をGIFにしたい場合は<a href="videogif.html">動画→GIF変換</a>もどうぞ。</li>
+  </ol>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます。ビットレートは容量と長さからの平均値（音声分も含む目安）です。ブラウザが再生できない形式の動画は読み取れません。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file');
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function gcd(a,b){return b?gcd(b,a%b):a;}
+  function load(f){
+    var v=document.createElement('video');
+    v.preload='metadata';
+    v.onerror=function(){document.getElementById('err').textContent='このファイルは読み取れませんでした（ブラウザが再生できない形式の可能性があります）。';};
+    v.onloadedmetadata=function(){
+      var W=v.videoWidth, H=v.videoHeight, dur=v.duration;
+      var g=gcd(W,H);
+      document.getElementById('r_name').textContent=f.name;
+      document.getElementById('r_type').textContent=f.type||'（不明）';
+      document.getElementById('r_res').textContent=W+'×'+H+'px'+(W>=3840?'（4K）':W>=1920?'（フルHD）':W>=1280?'（HD）':'');
+      document.getElementById('r_ratio').textContent=(W>H?'横向き':W<H?'縦向き':'正方形')+'／'+(W/g)+':'+(H/g);
+      var m=Math.floor(dur/60), s=(dur%60).toFixed(1);
+      document.getElementById('r_dur').textContent=m+'分'+s+'秒（'+dur.toFixed(1)+'秒）';
+      document.getElementById('r_size').textContent=(f.size/1024/1024).toFixed(2)+' MB（'+f.size.toLocaleString()+' バイト）';
+      var br=f.size*8/dur/1000000;
+      document.getElementById('r_br').textContent=br.toFixed(2)+' Mbps';
+      var px=W*H, bpp=br*1000000/(px*30);
+      var judge;
+      if(br<1)judge='かなり低めです。動きの多い場面では画質が粗くなる可能性があります。';
+      else if(bpp<0.05)judge='やや低めです。静かな映像なら問題ありませんが、動きの多い場面では圧縮ノイズが出やすい水準です。';
+      else if(bpp<0.15)judge='標準的な水準です。一般的な投稿用途で問題ありません。';
+      else judge='高めの水準です。高画質ですが容量も大きくなります。';
+      document.getElementById('r_judge').textContent=judge;
+      document.getElementById('tbl').style.display='table';
+      document.getElementById('err').textContent='';
+      URL.revokeObjectURL(v.src);
+    };
+    v.src=URL.createObjectURL(f);
+  }
+})();
+</script>
+</body>
+</html>
