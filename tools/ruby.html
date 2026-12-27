@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ルビ付け補助HTML生成 | トレーラープロジェクト</title>
+<meta name="description" content="文章中の漢字にルビ（ふりがな）を付けるHTMLタグ作りを補助する無料ツール。単語リストを登録すると一括でルビタグに変換。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: .98rem; background: #fff; line-height: 1.8; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .preview { padding: 16px 20px; border: 1px solid #8886; border-radius: 12px; background: #fffdfa; min-height: 60px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+  rt { font-size: .55em; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>ルビ付け補助HTML生成</h1>
+  <p>Webページやゲーム内文章で、漢字にルビ（ふりがな）を付けるためのHTMLタグ作りを補助する無料ツールです。「単語＝読み」のリストを登録しておくと、文章中のその単語を一括でルビ付きHTMLに変換します。難読漢字や人名・地名など、読みを間違えたくない言葉の指定にどうぞ。</p>
+
+  <h2>1. 単語リスト（1行に1つ「単語=読み」）</h2>
+  <textarea id="dict" rows="5">相沢律=あいざわりつ
+遠野栞=とおのしおり
+合鍵=あいかぎ</textarea>
+
+  <h2>2. 文章</h2>
+  <textarea id="text" rows="6">相沢律は合鍵を握りしめた。遠野栞の言葉が、頭の中で何度も繰り返される。</textarea>
+
+  <p style="margin-top:16px"><button id="go" type="button">ルビ付きHTMLに変換する</button></p>
+
+  <h2>3. プレビュー</h2>
+  <div class="preview" id="preview"></div>
+
+  <h2>4. 生成されたHTML</h2>
+  <textarea id="out" rows="6" readonly></textarea>
+  <p style="margin-top:8px"><button id="copy" type="button">HTMLをコピー</button></p>
+
+  <h2>仕組みと注意</h2>
+  <ul>
+    <li>変換は <code>&lt;ruby&gt;単語&lt;rt&gt;読み&lt;/rt&gt;&lt;/ruby&gt;</code> という標準的なHTMLタグを使います。主要なブラウザすべてで表示できます。</li>
+    <li>単語リストにない漢字にはルビは付きません。自動で読みを推測する機能はないため、人名などの固有名詞はリストへの登録が必要です。</li>
+    <li>同じ文字列が別の読みで重なる場合（例：「律」単体と「相沢律」）は、長い単語が優先されます。</li>
+    <li>文章中の <code>&lt;</code> などの文字は、HTMLとして安全な形に変換されてから出力されます。</li>
+  </ul>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで処理されます。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  document.getElementById('go').addEventListener('click',function(){
+    var dict=document.getElementById('dict').value.split('\n').map(function(l){
+      var i=l.indexOf('='); if(i<0)return null;
+      var w=l.slice(0,i).trim(), r=l.slice(i+1).trim();
+      return w&&r?{w:w,r:r}:null;
+    }).filter(Boolean).sort(function(a,b){return b.w.length-a.w.length;});
+    var text=document.getElementById('text').value;
+    var out='', i=0;
+    while(i<text.length){
+      var hit=null;
+      for(var k=0;k<dict.length;k++){
+        if(text.substr(i,dict[k].w.length)===dict[k].w){hit=dict[k];break;}
+      }
+      if(hit){ out+='<ruby>'+esc(hit.w)+'<rt>'+esc(hit.r)+'</rt></ruby>'; i+=hit.w.length; }
+      else{ out+=esc(text[i]); i++; }
+    }
+    document.getElementById('out').value=out;
+    document.getElementById('preview').innerHTML=out.replace(/\n/g,'<br>');
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    var out=document.getElementById('out'); out.select();
+    if(navigator.clipboard)navigator.clipboard.writeText(out.value);
+    else document.execCommand('copy');
+  });
+})();
+</script>
+</body>
+</html>
