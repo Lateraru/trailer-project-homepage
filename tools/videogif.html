@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動画→GIF変換（短尺のみ） | トレーラープロジェクト</title>
+<meta name="description" content="短い動画をGIFアニメに変換できる無料ツール。開始位置・長さ・大きさ・フレームレートを指定可能。処理はブラウザの中で完結します。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.0/dist/ffmpeg.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 90px; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>動画 → GIF変換</h1>
+  <p>短い動画をGIFアニメに変換する無料ツールです。開始位置と長さ、横幅とフレームレートを指定できます。SNSやチャットで「ちょっとした動き」を見せたいときにどうぞ。</p>
+  <p class="note">※ 初回変換時に、変換エンジン（ffmpegのブラウザ版・約30MB）をCDNから読み込みます。読み込み後はブラウザの中で処理が完結し、動画ファイル自体が外部に送信されることはありません。長い動画・大きな動画では変換に時間がかかるため、10秒以内の短尺を推奨します。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに動画ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（MP4 / WebM / MOV など）</p>
+    <input type="file" id="file" accept="video/*" hidden>
+  </div>
+  <p id="info"></p>
+
+  <div class="controls">
+    <label>開始（秒） <input type="number" id="start" value="0" min="0" step="0.1"></label>
+    <label>長さ（秒） <input type="number" id="dur" value="3" min="0.5" max="15" step="0.5"></label>
+    <label>横幅 <select id="w"><option value="320">320px</option><option value="480" selected>480px</option><option value="640">640px</option></select></label>
+    <label>フレームレート <select id="fps"><option value="10">10 fps</option><option value="15" selected>15 fps</option><option value="20">20 fps</option></select></label>
+  </div>
+  <button id="go" type="button">GIFに変換する</button>
+  <p id="status" style="margin-top:12px"></p>
+  <div id="out"></div>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>動画ファイルをドロップします。</li>
+    <li>開始位置・長さ・横幅・フレームレートを指定して「GIFに変換する」を押します（初回はエンジンの読み込みに少し時間がかかります）。</li>
+    <li>変換が終わるとプレビューとダウンロードリンクが出ます。</li>
+  </ol>
+  <p>GIFの容量は「横幅 × 長さ × フレームレート」で大きく変わります。重すぎる場合は、まず横幅とフレームレートを下げてみてください。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), sel=null, ffmpeg=null;
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)setFile(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)setFile(file.files[0]);});
+  function setFile(f){ sel=f; document.getElementById('info').textContent='選択中：'+f.name+'（'+(f.size/1024/1024).toFixed(2)+' MB）'; }
+  document.getElementById('go').addEventListener('click',async function(){
+    if(!sel){alert('先に動画を選んでください');return;}
+    var btn=this, status=document.getElementById('status');
+    btn.disabled=true;
+    try{
+      if(!ffmpeg){
+        status.textContent='変換エンジンを読み込み中…（初回のみ・約30MB）';
+        ffmpeg=FFmpeg.createFFmpeg({log:false, corePath:'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'});
+        await ffmpeg.load();
+      }
+      status.textContent='変換中…（動画の長さによっては数十秒かかります）';
+      var ext=(sel.name.match(/\.[^.]+$/)||['.mp4'])[0].toLowerCase();
+      var inName='in'+ext;
+      ffmpeg.FS('writeFile', inName, await FFmpeg.fetchFile(sel));
+      var start=document.getElementById('start').value||0;
+      var dur=Math.min(15,Math.max(0.5,+document.getElementById('dur').value||3));
+      var w=document.getElementById('w').value, fps=document.getElementById('fps').value;
+      await ffmpeg.run('-ss', String(start), '-t', String(dur), '-i', inName,
+        '-vf', 'fps='+fps+',scale='+w+':-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse', 'out.gif');
+      var data=ffmpeg.FS('readFile','out.gif');
+      var blob=new Blob([data.buffer],{type:'image/gif'});
+      var url=URL.createObjectURL(blob);
+      var out=document.getElementById('out'); out.innerHTML='';
+      var im=document.createElement('img'); im.src=url; im.style.maxWidth='100%';
+      var p=document.createElement('p');
+      var a=document.createElement('a'); a.href=url; a.download='video.gif'; a.textContent='GIFをダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+      p.appendChild(a); out.appendChild(im); out.appendChild(p);
+      status.textContent='変換が完了しました。';
+      ffmpeg.FS('unlink', inName); ffmpeg.FS('unlink','out.gif');
+    }catch(e){
+      status.textContent='変換に失敗しました。短い動画・小さめのファイルでお試しください。';
+    }
+    btn.disabled=false;
+  });
+})();
+</script>
+</body>
+</html>
