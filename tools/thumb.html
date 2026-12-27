@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動画サムネイル抽出ツール | トレーラープロジェクト</title>
+<meta name="description" content="動画ファイルから任意の場面を静止画（サムネイル）として切り出す無料ツール。複数時点の一括抽出に対応。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  video { max-width: 100%; border-radius: 8px; background: #000; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .frames { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+  .frames figure { margin: 0; text-align: center; font-size: .82rem; }
+  .frames img { max-width: 220px; height: auto; border: 1px solid #8886; border-radius: 6px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>動画サムネイル抽出</h1>
+  <p>動画ファイルから、指定した時点の場面を静止画として切り出す無料ツールです。YouTubeのサムネイル素材作りや、動画の内容確認のキャプチャにどうぞ。動画を再生しながら「いまの場面」を切り取ることも、時間を数字で指定することもできます。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに動画ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください（MP4 / WebM など）</p>
+    <input type="file" id="file" accept="video/*" hidden>
+  </div>
+
+  <div style="margin-top:16px"><video id="v" controls style="display:none"></video></div>
+  <p id="info"></p>
+  <div class="controls">
+    <button id="now" type="button">いまの場面を切り取る</button>
+    <label>時間をまとめて指定（秒・カンマ区切り） <input type="text" id="times" placeholder="0, 10, 30, 60" style="width:200px"></label>
+    <button id="batch" type="button">指定時間で一括抽出</button>
+  </div>
+  <div class="frames" id="frames"></div>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>動画ファイルをドロップするとプレイヤーが出ます。</li>
+    <li>再生して目当ての場面で止め、「いまの場面を切り取る」を押します。</li>
+    <li>複数の場面が欲しいときは、秒数をカンマ区切りで書いて「指定時間で一括抽出」を押します。</li>
+    <li>出てきた画像は個別にダウンロードできます（PNG形式、動画の元の解像度）。</li>
+  </ol>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます。ブラウザが再生できない形式（AVI等）の動画は扱えません。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), v=document.getElementById('v'), fname='video';
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    fname=f.name.replace(/\.[^.]+$/,'');
+    v.src=URL.createObjectURL(f); v.style.display='block';
+    v.onloadedmetadata=function(){
+      document.getElementById('info').textContent='解像度：'+v.videoWidth+'×'+v.videoHeight+'px／長さ：'+v.duration.toFixed(1)+'秒／容量：'+(f.size/1024/1024).toFixed(2)+' MB';
+    };
+  }
+  function capture(t){
+    return new Promise(function(res){
+      function done(){
+        var cv=document.createElement('canvas'); cv.width=v.videoWidth; cv.height=v.videoHeight;
+        cv.getContext('2d').drawImage(v,0,0);
+        cv.toBlob(function(b){res({t:t,blob:b});},'image/png');
+      }
+      if(Math.abs(v.currentTime-t)<0.05){done();}
+      else{ v.addEventListener('seeked',function h(){v.removeEventListener('seeked',h);done();}); v.currentTime=t; }
+    });
+  }
+  function show(r){
+    var wrap=document.getElementById('frames');
+    var fig=document.createElement('figure');
+    var url=URL.createObjectURL(r.blob);
+    var im=document.createElement('img'); im.src=url;
+    var a=document.createElement('a'); a.href=url; a.download=fname+'_'+r.t.toFixed(1)+'s.png'; a.textContent=r.t.toFixed(1)+'秒をダウンロード';
+    fig.appendChild(im); fig.appendChild(document.createElement('br')); fig.appendChild(a);
+    wrap.appendChild(fig);
+  }
+  document.getElementById('now').addEventListener('click',function(){
+    if(!v.src){alert('先に動画を選んでください');return;}
+    capture(v.currentTime).then(show);
+  });
+  document.getElementById('batch').addEventListener('click',async function(){
+    if(!v.src){alert('先に動画を選んでください');return;}
+    var times=document.getElementById('times').value.split(',').map(function(s){return parseFloat(s);}).filter(function(n){return !isNaN(n)&&n>=0;});
+    for(var i=0;i<times.length;i++){ show(await capture(Math.min(times[i],Math.max(0,v.duration-0.1)))); }
+  });
+})();
+</script>
+</body>
+</html>
