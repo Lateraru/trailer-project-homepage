@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRコード生成（色・ロゴ入り対応） | トレーラープロジェクト</title>
+<meta name="description" content="URLやテキストからQRコードを生成できる無料ツール。色の変更と中央へのロゴ画像の合成に対応。入力内容は外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: 1rem; background: #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: #fff; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>QRコード生成</h1>
+  <p>URLやテキストからQRコードを作る無料ツールです。色を変えたり、中央にロゴ画像を入れたりできます。チラシ・名刺・同人誌の奥付・イベントの案内などにどうぞ。</p>
+
+  <label>内容（URL・テキストなど）</label>
+  <textarea id="text" rows="3">https://trailer-project.com/</textarea>
+  <div class="controls">
+    <label>色 <input type="color" id="fg" value="#000000"></label>
+    <label>背景色 <input type="color" id="bgc" value="#ffffff"></label>
+    <label>誤り訂正 <select id="ec"><option value="M">M（標準）</option><option value="Q">Q</option><option value="H">H（ロゴ入り向け）</option><option value="L">L</option></select></label>
+    <label>大きさ <select id="size"><option value="512">512px</option><option value="1024">1024px</option><option value="256">256px</option></select></label>
+    <label>中央ロゴ <input type="file" id="logo" accept="image/*"></label>
+  </div>
+  <button id="go" type="button">QRコードを作る</button>
+  <div style="margin-top:16px"><canvas id="cv" width="512" height="512"></canvas></div>
+  <p id="dl" style="margin-top:12px"></p>
+
+  <h2>ロゴ入りの注意点</h2>
+  <p>QRコードには「一部が隠れても読み取れる」仕組み（誤り訂正）があります。ロゴを入れるときは誤り訂正を「H」にして、ロゴはコード全体の2割程度までに抑えるのが安全です。作ったあとは、必ず自分のスマホで読み取れるか試してから印刷・公開してください。</p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>内容（URLなど）を入力します。</li>
+    <li>色や大きさ、必要ならロゴ画像を設定して「QRコードを作る」を押します。</li>
+    <li>プレビューを確認し、「ダウンロード」からPNGで保存してください。</li>
+  </ol>
+  <p class="note">※ 入力した内容は外部に送信されず、あなたのブラウザの中だけで処理されます（QRコード生成ライブラリのみCDNから読み込みます）。QRコードは株式会社デンソーウェーブの登録商標です。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var logoImg=null;
+  document.getElementById('logo').addEventListener('change',function(){
+    if(!this.files.length){logoImg=null;return;}
+    var url=URL.createObjectURL(this.files[0]); logoImg=new Image(); logoImg.src=url;
+  });
+  document.getElementById('go').addEventListener('click',function(){
+    var text=document.getElementById('text').value;
+    if(!text){alert('内容を入力してください');return;}
+    var ec=document.getElementById('ec').value, size=+document.getElementById('size').value;
+    var fg=document.getElementById('fg').value, bg=document.getElementById('bgc').value;
+    try{
+      var qr=qrcode(0,ec); qr.addData(text,'Byte'); qr.make();
+    }catch(e){ alert('内容が長すぎてQRコードに収まりませんでした。短くしてお試しください。'); return; }
+    var n=qr.getModuleCount(), quiet=4, total=n+quiet*2;
+    var cell=Math.max(1,Math.floor(size/total)), px=cell*total;
+    var cv=document.getElementById('cv'); cv.width=px; cv.height=px;
+    var ctx=cv.getContext('2d');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,px,px);
+    ctx.fillStyle=fg;
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+      if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+    }
+    if(logoImg&&logoImg.complete&&logoImg.naturalWidth){
+      var lw=px*0.22, lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;
+      var x=(px-lw)/2, y=(px-lh)/2, pad=cell*1.2;
+      ctx.fillStyle=bg; ctx.fillRect(x-pad,y-pad,lw+pad*2,lh+pad*2);
+      ctx.drawImage(logoImg,x,y,lw,lh);
+    }
+    cv.toBlob(function(blob){
+      var dl=document.getElementById('dl'); dl.innerHTML='';
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='qrcode.png';
+      a.textContent='ダウンロード（'+px+'×'+px+'px）';
+      dl.appendChild(a);
+    },'image/png');
+  });
+})();
+</script>
+</body>
+</html>
