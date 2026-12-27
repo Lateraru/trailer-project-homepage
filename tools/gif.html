@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>連番画像→GIFアニメ／GIF→コマ分割 | トレーラープロジェクト</title>
+<meta name="description" content="連番画像からGIFアニメを作る機能と、GIFアニメをコマ画像に分割する機能を備えた無料ツール。ファイルは外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  .frames { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .frames figure { margin: 0; text-align: center; font-size: .82rem; }
+  .frames img { max-width: 140px; height: auto; border: 1px solid #8886; border-radius: 6px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/16px 16px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>GIFアニメ作成／コマ分割</h1>
+  <p>連番画像からGIFアニメを作る機能と、GIFアニメをコマごとのPNGに分割する機能を合わせた無料ツールです。ドット絵やスプライトの動き確認、SNS投稿用のアニメーション作りにどうぞ。</p>
+
+  <h2>連番画像 → GIFアニメ</h2>
+  <div class="drop" id="drop1">
+    <p style="margin:0">ここにコマ画像をドラッグ＆ドロップ（複数可・ファイル名順）<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file1" accept="image/*" multiple hidden>
+  </div>
+  <div class="controls">
+    <label>横幅（px） <input type="number" id="gw" value="480" min="16" max="1280" style="width:90px"></label>
+    <label>1コマの表示時間（ミリ秒） <input type="number" id="delay" value="120" min="20" max="2000" step="10" style="width:90px"></label>
+  </div>
+  <button id="make" type="button">GIFを作る</button>
+  <p id="gifout" style="margin-top:12px"></p>
+
+  <h2>GIFアニメ → コマ分割</h2>
+  <div class="drop" id="drop2">
+    <p style="margin:0">ここにGIFファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file2" accept="image/gif" hidden>
+  </div>
+  <p id="splitinfo"></p>
+  <div class="frames" id="frames"></div>
+
+  <h2>使い方のヒント</h2>
+  <ul>
+    <li>GIFは256色までしか使えないため、写真のようなコマは色が粗くなります。ドット絵や色数の少ないイラストが向いています。</li>
+    <li>容量を抑えるコツは「横幅を小さく」「コマ数を少なく」「表示時間を長めに」の3つです。</li>
+    <li>コマ分割した画像は、<a href="sheetjoin.html">スプライトシート結合</a>で1枚絵に戻すこともできます。</li>
+  </ul>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます（GIF処理ライブラリのみCDNから読み込みます）。コマ分割は最大100コマまで表示します。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script type="module">
+import { GIFEncoder, quantize, applyPalette } from 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
+function setupDrop(id, inputId, cb){
+  var drop=document.getElementById(id), input=document.getElementById(inputId);
+  drop.addEventListener('click',function(){input.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');cb(e.dataTransfer.files);});
+  input.addEventListener('change',function(){cb(input.files);});
+}
+var frames=[];
+setupDrop('drop1','file1',function(fl){
+  frames=Array.prototype.slice.call(fl).sort(function(a,b){return a.name<b.name?-1:1;});
+  document.getElementById('gifout').textContent=frames.length+'枚のコマが選ばれています。';
+});
+document.getElementById('make').addEventListener('click',async function(){
+  if(!frames.length){alert('先にコマ画像を選んでください');return;}
+  var out=document.getElementById('gifout'); out.textContent='作成中…';
+  var gw=Math.max(16,Math.min(1280,+document.getElementById('gw').value||480));
+  var delay=Math.max(20,+document.getElementById('delay').value||120);
+  var gif=GIFEncoder();
+  for(var i=0;i<frames.length;i++){
+    var url=URL.createObjectURL(frames[i]);
+    var img=await new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=rej;im.src=url;});
+    var w=gw, h=Math.max(1,Math.round(img.naturalHeight*gw/img.naturalWidth));
+    var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+    var data=ctx.getImageData(0,0,w,h).data;
+    var palette=quantize(data,256);
+    var index=applyPalette(data,palette);
+    gif.writeFrame(index,w,h,{palette:palette,delay:delay,repeat:0});
+    URL.revokeObjectURL(url);
+  }
+  gif.finish();
+  var blob=new Blob([gif.bytes()],{type:'image/gif'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='animation.gif';
+  a.textContent='GIFをダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+  out.innerHTML=''; out.appendChild(a);
+  var im=document.createElement('img'); im.src=a.href; im.style.maxWidth='100%'; im.style.display='block'; im.style.marginTop='10px';
+  out.appendChild(im);
+});
+setupDrop('drop2','file2',function(fl){
+  if(!fl.length)return;
+  var f=fl[0];
+  f.arrayBuffer().then(function(buf){
+    var reader=new GifReader(new Uint8Array(buf));
+    var W=reader.width, H=reader.height, n=Math.min(reader.numFrames(),100);
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var ctx=cv.getContext('2d');
+    var pixels=new Uint8ClampedArray(W*H*4);
+    var wrap=document.getElementById('frames'); wrap.innerHTML='';
+    document.getElementById('splitinfo').textContent='全'+reader.numFrames()+'コマ中 '+n+'コマを表示しています（'+W+'×'+H+'px）。';
+    for(var i=0;i<n;i++){
+      reader.decodeAndBlitFrameRGBA(i,pixels);
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),W,H),0,0);
+      (function(idx){
+        cv.toBlob(function(blob){
+          var fig=document.createElement('figure');
+          var im=document.createElement('img'); im.src=URL.createObjectURL(blob);
+          var a=document.createElement('a'); a.href=im.src; a.download='frame_'+String(idx+1).padStart(3,'0')+'.png'; a.textContent=(idx+1)+'コマ目';
+          fig.appendChild(im); fig.appendChild(document.createElement('br')); fig.appendChild(a);
+          wrap.appendChild(fig);
+        },'image/png');
+      })(i);
+    }
+  }).catch(function(){document.getElementById('splitinfo').textContent='このGIFは読み込めませんでした。';});
+});
+</script>
+</body>
+</html>
