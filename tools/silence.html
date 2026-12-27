@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無音部分の自動カット検出 | トレーラープロジェクト</title>
+<meta name="description" content="音声ファイルの中の無音（静かな）部分を検出して、カット位置のリストを出す無料ツール。動画編集や配信アーカイブの無音カットの下調べに。ファイルは外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  .controls input[type=number] { width: 90px; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: .95rem; background: #fff; font-family: monospace; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>無音部分の自動カット検出</h1>
+  <p>音声ファイルの中にある「無音（に近い）部分」を自動で検出して、開始〜終了の位置リストを出す無料ツールです。配信アーカイブや収録音声の無音カットをするとき、「どこが無音なのか」を先に一覧で把握できます。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここに音声ファイルをドラッグ＆ドロップ<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file" accept="audio/*" hidden>
+  </div>
+  <p id="info"></p>
+
+  <div class="controls">
+    <label>無音とみなす音量（dB） <input type="number" id="thdb" value="-45" max="0" step="1"></label>
+    <label>これより短い無音は無視（秒） <input type="number" id="mindur" value="0.5" min="0" step="0.1"></label>
+  </div>
+  <button id="go" type="button">検出する</button>
+  <p id="summary" style="margin-top:12px"></p>
+  <textarea id="out" rows="12" readonly placeholder="検出結果がここに表示されます"></textarea>
+  <p style="margin-top:8px"><button id="copy" type="button">結果をコピー</button></p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>音声ファイルをドロップします。</li>
+    <li>しきい値（無音とみなす音量）と、最短の長さを調整して「検出する」を押します。</li>
+    <li>無音区間の一覧（開始〜終了・長さ）が出力されます。動画編集ソフトのタイムラインと照らしてカットの目安にしてください。</li>
+  </ol>
+  <p>しきい値の目安：静かな部屋の収録なら -45dB 前後、BGMが流れ続けている音声では無音は検出されません（音が鳴っているため）。声の合間の短い間（ま）まで拾いすぎる場合は「最短の長さ」を大きくしてください。</p>
+  <p class="note">※ 読み込んだファイルは外部に送信されず、あなたのブラウザの中だけで処理されます。このツールは検出とリスト出力までで、音声のカット自体は行いません（切り取りは<a href="audioconv.html">音声変換・切り取り・フェード</a>でどうぞ）。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), buffer=null;
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)load(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files.length)load(file.files[0]);});
+  function load(f){
+    var ac=new (window.AudioContext||window.webkitAudioContext)();
+    f.arrayBuffer().then(function(b){return ac.decodeAudioData(b);}).then(function(ab){
+      buffer=ab;
+      document.getElementById('info').textContent='読み込み完了：'+ab.duration.toFixed(1)+'秒';
+    }).catch(function(){document.getElementById('info').textContent='このファイルは読み込めませんでした。';});
+  }
+  function fmt(t){var m=Math.floor(t/60), s=(t%60).toFixed(1); return m+':'+('0'+s).slice(-4);}
+  document.getElementById('go').addEventListener('click',function(){
+    if(!buffer){alert('先に音声ファイルを選んでください');return;}
+    var thdb=+document.getElementById('thdb').value||-45;
+    var mindur=Math.max(0,+document.getElementById('mindur').value||0);
+    var th=Math.pow(10,thdb/20), sr=buffer.sampleRate;
+    var win=Math.floor(sr*0.05); // 50ms windows
+    var chs=[]; for(var c=0;c<buffer.numberOfChannels;c++)chs.push(buffer.getChannelData(c));
+    var n=buffer.length, silent=[];
+    var curStart=-1;
+    for(var i=0;i+win<=n;i+=win){
+      var peak=0;
+      for(var c=0;c<chs.length;c++){var d=chs[c];for(var j=i;j<i+win;j+=Math.max(1,Math.floor(win/25))){var a=Math.abs(d[j]);if(a>peak)peak=a;}}
+      var isSilent=peak<th, t=i/sr;
+      if(isSilent&&curStart<0)curStart=t;
+      if(!isSilent&&curStart>=0){silent.push([curStart,t]);curStart=-1;}
+    }
+    if(curStart>=0)silent.push([curStart,n/sr]);
+    var list=silent.filter(function(s){return s[1]-s[0]>=mindur;});
+    var total=list.reduce(function(a,s){return a+(s[1]-s[0]);},0);
+    var lines=list.map(function(s,i){return (i+1)+'. '+fmt(s[0])+' 〜 '+fmt(s[1])+'（'+(s[1]-s[0]).toFixed(1)+'秒）';});
+    document.getElementById('out').value=lines.length?lines.join('\n'):'条件に合う無音区間は見つかりませんでした。';
+    document.getElementById('summary').innerHTML='無音区間：<strong>'+list.length+'件</strong>／合計 <strong>'+total.toFixed(1)+'秒</strong>（全体の'+(buffer.duration?(total/buffer.duration*100).toFixed(1):0)+'%）';
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    var out=document.getElementById('out'); out.select();
+    if(navigator.clipboard)navigator.clipboard.writeText(out.value);
+    else document.execCommand('copy');
+  });
+})();
+</script>
+</body>
+</html>
