@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字数カウント（原稿用紙換算・読み上げ時間） | トレーラープロジェクト</title>
+<meta name="description" content="文章の文字数・行数・段落数を数え、原稿用紙換算と読み上げ時間の目安を表示する無料ツール。入力内容は外部送信されません。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  textarea { width: 100%; padding: 12px; border: 1px solid #aaa; border-radius: 8px; font-size: 1rem; background: #fff; line-height: 1.8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 16px 20px; border: 1px solid #8886; border-radius: 12px; background: #fffdfa; }
+  .grid div { font-size: .95rem; }
+  .grid strong { font-size: 1.15rem; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>文字数カウント</h1>
+  <p>文章の文字数を数える無料ツールです。文字数（空白あり／なし）・行数・段落数に加えて、400字詰め原稿用紙への換算と、読み上げ時間の目安も表示します。原稿の分量確認や、動画のナレーション原稿の尺見積もりにどうぞ。</p>
+
+  <textarea id="text" rows="12" placeholder="ここに文章を入力または貼り付けてください"></textarea>
+  <div class="grid">
+    <div>文字数（空白・改行込み）：<strong id="c_all">0</strong></div>
+    <div>文字数（空白・改行なし）：<strong id="c_nospace">0</strong></div>
+    <div>行数：<strong id="c_lines">0</strong></div>
+    <div>段落数：<strong id="c_para">0</strong></div>
+    <div>原稿用紙換算（400字）：<strong id="c_pages">0</strong> 枚</div>
+    <div>読み上げ時間の目安：<strong id="c_read">0</strong></div>
+  </div>
+
+  <h2>目安について</h2>
+  <ul>
+    <li><strong>原稿用紙換算</strong>は、空白・改行を除いた文字数を400で割った枚数です（端数は切り上げ）。</li>
+    <li><strong>読み上げ時間</strong>は、日本語の平均的な読み上げ速度（1分あたり約350文字）で計算した目安です。ゆっくり読む場合は1.2〜1.5倍を見てください。</li>
+    <li>絵文字や一部の記号は、内部の数え方の都合で2文字分に数えられることがあります。</li>
+  </ul>
+  <p class="note">※ 入力した文章は外部に送信されず、あなたのブラウザの中だけで数えられます。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var t=document.getElementById('text');
+  function upd(){
+    var s=t.value;
+    var nospace=s.replace(/\s/g,'');
+    document.getElementById('c_all').textContent=s.length.toLocaleString();
+    document.getElementById('c_nospace').textContent=nospace.length.toLocaleString();
+    document.getElementById('c_lines').textContent=s?s.split('\n').length:0;
+    document.getElementById('c_para').textContent=s?s.split(/\n\s*\n/).filter(function(p){return p.trim();}).length:0;
+    document.getElementById('c_pages').textContent=Math.ceil(nospace.length/400).toLocaleString();
+    var min=nospace.length/350;
+    document.getElementById('c_read').textContent=nospace.length===0?'0分':(min<1?'約'+Math.max(1,Math.round(min*60))+'秒':'約'+min.toFixed(1)+'分');
+  }
+  t.addEventListener('input',upd); upd();
+})();
+</script>
+</body>
+</html>
