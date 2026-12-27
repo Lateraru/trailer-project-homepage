@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スプライトシート結合ツール | トレーラープロジェクト</title>
+<meta name="description" content="複数のコマ画像を並べて1枚のスプライトシートに結合できる無料ツール。列数の指定、等間隔配置に対応。画像は外部送信されず、あなたのパソコンの中だけで処理されます。">
+<link rel="icon" href="../logo.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396194733474164" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8f7f5; color: #222; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 48px; }
+  .back { font-size: .9rem; }
+  h1 { font-size: 1.5rem; margin: 16px 0 8px; letter-spacing: .03em; }
+  h2 { font-size: 1.2rem; margin: 44px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #c9a86a; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+  .drop { border: 2px dashed #b09b6d; border-radius: 12px; padding: 28px 16px; text-align: center; background: #fffdfa; cursor: pointer; }
+  .drop.over { background: #f3ead8; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin: 20px 0; }
+  .controls label { font-size: .92rem; }
+  button { padding: 10px 24px; border: 0; border-radius: 999px; background: #33302b; color: #fff; font-weight: 600; cursor: pointer; letter-spacing: .05em; }
+  button:hover { background: #57534a; }
+  canvas { max-width: 100%; height: auto; border: 1px solid #8886; border-radius: 8px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/24px 24px; }
+  .note { font-size: .88rem; opacity: .8; }
+  footer { font-size: .85rem; opacity: .7; margin-top: 56px; }
+  a { color: #7a5c1e; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← トレーラープロジェクト トップへ</a> ／ <a href="./">無料ツール一覧へ</a></p>
+  <h1>スプライトシート結合</h1>
+  <p>バラバラのコマ画像を並べて、1枚のスプライトシートに結合する無料ツールです。アニメーションのコマを1枚絵にまとめたいときや、ゲームエンジンに読み込ませる形式にそろえたいときに使えます。逆にシートを分割したいときは<a href="sprite.html">スプライトシート分割・再生ツール</a>をどうぞ。</p>
+
+  <div class="drop" id="drop">
+    <p style="margin:0">ここにコマ画像をドラッグ＆ドロップ（複数可・ファイル名順に並びます）<br>またはクリックしてファイルを選んでください</p>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="controls">
+    <label>列数 <input type="number" id="cols" value="4" min="1" max="32" style="width:70px"></label>
+    <label>配置 <select id="align"><option value="nw">左上そろえ</option><option value="c">中央そろえ</option></select></label>
+  </div>
+  <button id="go" type="button">結合する</button>
+  <p id="info" style="margin-top:12px"></p>
+  <canvas id="cv" width="1" height="1"></canvas>
+  <p id="dl" style="margin-top:12px"></p>
+
+  <h2>使い方</h2>
+  <ol>
+    <li>コマ画像をまとめてドロップします。ファイル名の昇順に左上から並びます。</li>
+    <li>列数を指定して「結合する」を押します。1コマの大きさは、いちばん大きい画像に合わせて等間隔で配置されます。</li>
+    <li>プレビューを確認して「ダウンロード」からPNGで保存してください。</li>
+  </ol>
+  <p class="note">※ 読み込んだ画像は外部に送信されず、あなたのブラウザの中だけで処理されます。コマごとにサイズが違う場合、小さいコマはセルの中で左上または中央に置かれます（拡大はしません）。</p>
+
+  <footer>
+    <p><a href="./">無料ツール一覧へ</a> ／ <a href="../">トレーラープロジェクト トップページへ戻る</a></p>
+  </footer>
+</main>
+<script>
+(function(){
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), files=[];
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');setFiles(e.dataTransfer.files);});
+  file.addEventListener('change',function(){setFiles(file.files);});
+  function setFiles(fl){
+    files=Array.prototype.slice.call(fl).sort(function(a,b){return a.name<b.name?-1:1;});
+    document.getElementById('info').textContent=files.length+'枚の画像が選ばれています。';
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    if(!files.length){alert('先に画像を選んでください');return;}
+    var cols=Math.max(1,+document.getElementById('cols').value||4), align=document.getElementById('align').value;
+    var loaded=0, imgs=[];
+    files.forEach(function(f,i){
+      var url=URL.createObjectURL(f), im=new Image();
+      im.onload=function(){imgs[i]=im;loaded++;if(loaded===files.length)build(imgs,cols,align);};
+      im.src=url;
+    });
+  });
+  function build(imgs,cols,align){
+    var cw=0, ch=0;
+    imgs.forEach(function(im){cw=Math.max(cw,im.naturalWidth);ch=Math.max(ch,im.naturalHeight);});
+    var rows=Math.ceil(imgs.length/cols);
+    var cv=document.getElementById('cv'); cv.width=cw*cols; cv.height=ch*rows;
+    var ctx=cv.getContext('2d');
+    imgs.forEach(function(im,i){
+      var cx=(i%cols)*cw, cy=Math.floor(i/cols)*ch;
+      var ox=align==='c'?cx+Math.floor((cw-im.naturalWidth)/2):cx;
+      var oy=align==='c'?cy+Math.floor((ch-im.naturalHeight)/2):cy;
+      ctx.drawImage(im,ox,oy);
+    });
+    document.getElementById('info').textContent='シート完成：'+cv.width+'×'+cv.height+'px（1コマ '+cw+'×'+ch+'px／'+cols+'列×'+rows+'行）';
+    cv.toBlob(function(blob){
+      var dl=document.getElementById('dl'); dl.innerHTML='';
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='spritesheet.png';
+      a.textContent='ダウンロード（'+(blob.size/1024).toFixed(0)+' KB）';
+      dl.appendChild(a);
+    },'image/png');
+  }
+})();
+</script>
+</body>
+</html>
